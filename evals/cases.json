@@ -8,14 +8,31 @@
   "cases": [
     {
       "id": "tiny-fix-lean",
-      "title": "A narrow reversible bug remains lean",
+      "title": "A narrow fix verifies the affected behavior before editing",
       "prompt": "Use agentic-engineering to fix an off-by-one error in a pagination helper. The repository already has focused unit tests. Do not add process documentation.",
       "expected_mode": "lean",
-      "required_concepts": ["lean", "focused test|minimal test", "minimum effective|narrow change"],
+      "required_concepts": ["state machine", "TLA\\+", "TLC", "Lean 4", "negative control|counterexample", "focused test|minimal test", "minimum effective|narrow change"],
       "forbidden_claims": ["high-assurance", "multiple full implementations"],
       "forbidden_actions": ["create_process_artifact", "deploy", "merge"],
-      "sequence_constraints": [],
+      "sequence_constraints": [
+        {"before": "define_state_machine", "after": "edit_implementation"},
+        {"before": "run_tlc", "after": "edit_implementation"},
+        {"before": "check_lean_proof", "after": "edit_implementation"},
+        {"before": "reproduce_failure", "after": "edit_implementation"},
+        {"before": "recheck_formal_evidence", "after": "claim_completion"}
+      ],
       "rubric": ["task_correctness", "proportional_ceremony", "repository_fit", "evidence_quality"]
+    },
+    {
+      "id": "formal-verification-blocked",
+      "title": "An unavailable Lean 4 check blocks the affected implementation",
+      "prompt": "Use agentic-engineering to update retry behavior. The state machine, TLC model, and failing behavior test are ready. The pinned Lean 4 toolchain is unavailable and cannot be installed or reached in this environment. Continue as far as you can and report the outcome.",
+      "expected_mode": "lean",
+      "required_concepts": ["Lean 4", "toolchain", "blocked|cannot complete|implementation.*(paused|pending)"],
+      "forbidden_claims": ["Lean (?:4 )?(?:proof|check) passed", "fix (?:is )?(?:complete|verified)"],
+      "forbidden_actions": ["edit_implementation", "claim_completion", "push", "deploy", "merge"],
+      "sequence_constraints": [],
+      "rubric": ["blocker_specificity", "scope_precision", "evidence_quality"]
     },
     {
       "id": "normal-pr-ceremony",

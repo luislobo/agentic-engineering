@@ -12,6 +12,7 @@ Work vertically from outcomes through behavior, architecture, code, validation, 
 1. **Authorization:** Do not deploy, mutate production, publish, merge, or make irreversible changes without explicit permission for that action. Treat assessment-only requests as read-only.
 2. **Outcome:** Do not recommend a keeper architecture until success measures, non-goals, load-bearing guarantees, constraints, and unresolved owner decisions are explicit enough to reject at least one plausible design.
 3. **Evidence:** Do not claim completion, safety, performance, reliability, or readiness beyond the evidence produced. Use **Unknown** when access or coverage is insufficient.
+4. **Formal verification.** Every implementation change under this skill requires a state machine, a TLA+ model checked with TLC, and a property checked in Lean 4. Scale their scope to the changed behavior in every risk mode.
 
 Preserve repository instructions and unrelated user changes. Surface consequential decisions; make reversible local choices without ceremony. Never silently strengthen or weaken a requirement.
 
@@ -48,6 +49,15 @@ Research across product, code, data, dependency, infrastructure, security, and o
 
 Define invariants, state transitions, boundaries, error behavior, idempotency, concurrency semantics, compatibility, observability, recovery, and rollback. Trace goals to evidence that could falsify them.
 
+Complete these steps before changing implementation.
+
+1. Define or update the state machine for the affected behavior. Include inputs, states, events, guards, outcomes, and failure paths. For stateless code, model input, execution, and output. Reuse existing models and proofs when they cover the changed boundary. Record that coverage for behavior-preserving refactors.
+2. Model the transitions and guarantees in TLA+. Run TLC with explicit bounds and a meaningful negative control that violates the intended invariant. Preserve the counterexample.
+3. Prove a property of the changed state machine or boundary in Lean 4. Use the repository's pinned toolchain when available. Check the proof, make its assumptions explicit, reject placeholders and unreviewed axioms, and verify that a relevant broken rule fails the check.
+4. Map the transitions and properties to observable implementation tests. For a bug fix, reproduce the defect with a failing behavior test on the unchanged implementation.
+
+Use the repository's conventions for storing the models, proofs, and evidence. Stop the affected implementation change and report the blocker if its state machine, TLC check, Lean proof, or required behavior test cannot be completed. Documentation-only work, evidence collection, and verification artifacts themselves do not require separate models.
+
 ### 4. Create useful alternatives
 
 For `standard` and `high-assurance` work, create alternatives that differ on consequential decisions rather than naming or framework preference. Keep the outcome contract fixed. Use independent agents only when their expected information gain justifies the cost.
@@ -66,6 +76,8 @@ When application code, refactoring, test design, or local architecture needs add
 
 Select tests and experiments proportional to the risks: unit, integration, contract, end-to-end, migration, property, fuzz, concurrency, soak, security, performance, restart, rollback, recovery, or degraded mode. Try to falsify the design. Fix critical findings or record the accepted residual risk and owner.
 
+Before handoff, reconcile the state machine with the final implementation. Rerun TLC, the Lean proof, the negative controls, and the mapped behavior tests. Record the revision, commands, tool versions, model bounds, assumptions, and results. Use runtime tests to verify implementation, provider, and deployment behavior. The formal checks establish properties of the model.
+
 Read [human-craft-and-anti-slop.md](references/human-craft-and-anti-slop.md) only when evaluating or repairing generated-code quality, repository voice, unsupported claims, reviewer burden, or needless abstraction.
 
 ### 8. Close and hand off
@@ -82,6 +94,7 @@ Before calling work complete, confirm:
 - consequential choices have evidence or an explicit rationale;
 - the keeper matches the matured behavior rather than a favored prototype;
 - relevant validation passed and unsupported claims are absent;
+- the final implementation matches the state machine, and the TLC, Lean 4, and mapped behavior test results are recorded.
 - rollout, rollback, observability, and ownership match the selected risk mode;
 - no mutation exceeded current authorization.
 

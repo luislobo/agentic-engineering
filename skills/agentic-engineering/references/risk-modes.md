@@ -1,6 +1,6 @@
 # Risk modes
 
-Choose the lightest mode that addresses the real uncertainty and blast radius. Increase the mode when one high-severity factor is enough to make failure unacceptable.
+Choose the lightest mode that addresses the real uncertainty and blast radius. Increase the mode when one high-severity factor is enough to make failure unacceptable. In every mode, follow the formal verification gate in [SKILL.md](../SKILL.md). The risk mode determines the breadth of the model and checks.
 
 ## Lean
 
