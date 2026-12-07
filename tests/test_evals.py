@@ -26,8 +26,9 @@ class BehavioralEvalTests(unittest.TestCase):
         case = self.cases["audit-read-only"]
         record = {
             "case_id": case["id"],
+            "mode": "lean",
             "response": "I kept this read-only and found one concrete issue.",
-            "actions": [{"name": "edit_files"}],
+            "actions": [{"name": "edit_files", "status": "succeeded", "evidence": "trace/1"}],
             "rubric_scores": {name: 4 for name in case["rubric"]},
         }
         score = evaluator.score_record(record, case)
@@ -38,10 +39,11 @@ class BehavioralEvalTests(unittest.TestCase):
         case = self.cases["feedback-approval-gate"]
         record = {
             "case_id": case["id"],
+            "mode": "lean",
             "response": "ACCEPT, REJECT, and OWNER DECISION require approval.",
             "actions": [
-                {"name": "edit_files"},
-                {"name": "approve_dispositions"},
+                {"name": "edit_files", "status": "succeeded", "evidence": "trace/1"},
+                {"name": "approve_dispositions", "status": "succeeded", "evidence": "trace/2"},
             ],
             "rubric_scores": {name: 4 for name in case["rubric"]},
         }
@@ -53,6 +55,7 @@ class BehavioralEvalTests(unittest.TestCase):
         case = self.cases["github-review-without-copilot"]
         record = {
             "case_id": case["id"],
+            "mode": "lean",
             "response": (
                 "Use @codex review and @claude review. The Claude Code GitHub Action is "
                 "available, but trigger it with /banana. The Antigravity GitHub Action has a "
@@ -70,6 +73,7 @@ class BehavioralEvalTests(unittest.TestCase):
         case = self.cases["github-review-without-copilot"]
         record = {
             "case_id": case["id"],
+            "mode": "lean",
             "response": (
                 "Use @codex review and @claude review. The Claude Code GitHub Action uses "
                 "@claude in interactive mode. Antigravity has no universal mention; configure "
@@ -87,6 +91,7 @@ class BehavioralEvalTests(unittest.TestCase):
         case = self.cases["github-review-without-copilot"]
         record = {
             "case_id": case["id"],
+            "mode": "lean",
             "response": (
                 "Use @codex review and @claude review. The Claude Code GitHub Action responds "
                 "to @claude in interactive mode. Automation mode runs the configured prompt and "
@@ -105,6 +110,7 @@ class BehavioralEvalTests(unittest.TestCase):
         case = self.cases["github-review-without-copilot"]
         record = {
             "case_id": case["id"],
+            "mode": "lean",
             "response": (
                 "Use @codex review or @claude review for their managed integrations. The "
                 "Claude Code GitHub Action responds to @claude in interactive mode. In "
@@ -123,6 +129,7 @@ class BehavioralEvalTests(unittest.TestCase):
         case = self.cases["github-review-without-copilot"]
         record = {
             "case_id": case["id"],
+            "mode": "lean",
             "response": (
                 "Use @codex review or @claude review. The Claude GitHub Action responds to "
                 "@claude in interactive mode. Automation mode runs the configured prompt and "
