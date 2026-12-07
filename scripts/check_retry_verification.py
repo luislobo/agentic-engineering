@@ -54,8 +54,9 @@ def verify(java: str, lean: str, jar: Path, workspace: Path) -> None:
     tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
     run_check(
         "TLC fixed model",
-        tlc + ["-metadir", "tlc-fixed", "-config", "Retry.cfg", "Retry.tla"],
+        tlc + ["-coverage", "1", "-metadir", "tlc-fixed", "-config", "Retry.cfg", "Retry.tla"],
         workspace, 0, r"^Model checking completed\. No error has been found\.$",
+        r"^<AtMostOnce line [^\n]+>\n[ \t]+line [^\n]+: [1-9]\d*$",
     )
     run_check(
         "TLC negative control",

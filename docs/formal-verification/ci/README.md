@@ -4,7 +4,7 @@ The retry verification job runs the fixed and deliberately broken versions of th
 
 | Outcome | What the job requires |
 | --- | --- |
-| Fixed TLA+ model | TLC completes successfully |
+| Fixed TLA+ model | TLC completes successfully and reports that it checked `AtMostOnce` |
 | Broken TLA+ model | TLC reports the `AtMostOnce` violation and a retry state with two effects |
 | Fixed Lean proof | Lean checks `at_most_once` without warnings or unexpected axioms |
 | Broken Lean proof | Lean reports an unsolved goal in the `retry` case |
