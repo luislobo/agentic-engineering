@@ -45,7 +45,7 @@ Selected. `skills/` is the keeper. Codex, Claude, and Copilot receive host-speci
 
 ## Instruction design
 
-- The main skill exposes three non-negotiable gates and a concise risk-scaled workflow.
+- The main skill exposes four non-negotiable gates and a concise risk-scaled workflow.
 - Detailed lenses load only when their decision context applies.
 - Implementation-quality uses required constraints, default practices, and scrutiny prompts
   instead of issuing absolutes that another skill must reinterpret.

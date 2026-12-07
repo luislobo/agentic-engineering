@@ -143,6 +143,8 @@ For significant work, the main workflow:
 8. closes review feedback when applicable;
 9. stages rollout and transfers operational understanding.
 
+The [formal verification guide](docs/FORMAL_VERIFICATION.md) uses a lost-reply retry to show what TLC, Lean 4, and a runtime test each check.
+
 ## Safety boundaries
 
 - A status request is read-only.
