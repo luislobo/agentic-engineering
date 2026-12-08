@@ -87,7 +87,7 @@ Re-query unresolved threads and affected checks. Confirm zero unresolved threads
 
 ### 6. Report readiness
 
-Report Ready only if the PR is not a draft, is mergeable, required checks pass, required approvals are present, no active changes request or material unresolved thread remains, and repository policy gates pass.
+Apply the [merge readiness policy](references/merge-readiness.md) to the current PR revision.
 
 Do not merge as part of the readiness report.
 

@@ -12,6 +12,7 @@ an everyday AI-coding task that must inspect before editing and finish with evid
 skill-routing case that selects one primary plus a distinct companion without stacking workflows,
 and GitHub review through configured Codex, Claude managed review, Claude GitHub Actions,
 Antigravity automation, or local evidence fallback without requiring Copilot.
+Four read-only fixtures cover terminal PRs, stale required reviews, check-only findings, and a clean current revision. Run each fixture with both PR workflows to test that they agree.
 Each case defines deterministic hard gates and a small human-scored rubric.
 
 Validate the suite with:

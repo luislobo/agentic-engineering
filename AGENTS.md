@@ -31,7 +31,8 @@ and compatible Agent Skills hosts. Host manifests distribute behavior; they must
 
 skills/pr-feedback-closure/references/lifecycle.md is canonical.
 skills/agentic-engineering/references/pr-feedback-closure.md is generated for self-contained
-distribution. Run:
+distribution. The canonical merge readiness policy lives in
+skills/pr-readiness/references/merge-readiness.md and is copied into both companion skills. Run:
 
     python3 scripts/sync_shared_references.py
 
