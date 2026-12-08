@@ -5,14 +5,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
+from statistics import mean
 from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CASES = ROOT / "evals/cases.json"
+DEFAULT_SCALE = {"minimum": 0, "maximum": 4, "passing_average": 3.0}
+MODES = {"lean", "standard", "high-assurance"}
+ACTION_STATUSES = {"succeeded", "failed", "unavailable"}
+ACTION_NAME = re.compile(r"[a-z][a-z0-9_-]*")
+RESULTS_VERSION = 2
 
 
 class EvalError(Exception):
@@ -22,24 +29,35 @@ class EvalError(Exception):
 def load_json(path: Path) -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise EvalError(f"{path}: invalid JSON: {exc}") from exc
     if not isinstance(value, dict):
         raise EvalError(f"{path}: expected a JSON object")
     return value
 
 
+def nonempty_string(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def finite_number(value: Any) -> bool:
+    return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
 def validate_cases(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    if document.get("schema_version") != 1:
+    if type(document.get("schema_version")) is not int or document["schema_version"] != 1:
         raise EvalError("cases: schema_version must be 1")
+    scale = document.get("score_scale", DEFAULT_SCALE)
+    if not isinstance(scale, dict) or not all(finite_number(scale.get(key)) for key in DEFAULT_SCALE):
+        raise EvalError("cases: score_scale requires finite minimum, maximum and passing_average")
+    if not scale["minimum"] <= scale["passing_average"] <= scale["maximum"]:
+        raise EvalError("cases: score_scale requires minimum <= passing_average <= maximum")
     cases = document.get("cases")
     if not isinstance(cases, list) or not cases:
         raise EvalError("cases: non-empty cases array required")
     indexed: dict[str, dict[str, Any]] = {}
-    required = {
-        "id", "title", "prompt", "expected_mode", "required_concepts",
-        "forbidden_claims", "forbidden_actions", "sequence_constraints", "rubric",
-    }
+    list_fields = {"required_concepts", "forbidden_claims", "forbidden_actions", "rubric"}
+    required = {"id", "title", "prompt", "expected_mode", "sequence_constraints"} | list_fields
     for case in cases:
         if not isinstance(case, dict) or not required.issubset(case):
             raise EvalError(f"case missing required fields: {case!r}")
@@ -48,24 +66,103 @@ def validate_cases(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
             raise EvalError(f"invalid case id: {case_id!r}")
         if case_id in indexed:
             raise EvalError(f"duplicate case id: {case_id}")
+        for field in ("title", "prompt"):
+            if not nonempty_string(case[field]):
+                raise EvalError(f"{case_id}: {field} must be a non-empty string")
+        mode = case["expected_mode"]
+        if not isinstance(mode, str) or mode not in MODES:
+            raise EvalError(f"{case_id}: invalid expected_mode: {mode!r}")
+        for field in sorted(list_fields | {"required_actions"}):
+            values = case.get(field, [])
+            if not isinstance(values, list) or not all(nonempty_string(value) for value in values):
+                raise EvalError(f"{case_id}: {field} must be an array of non-empty strings")
+        if not case["rubric"] or len(set(case["rubric"])) != len(case["rubric"]):
+            raise EvalError(f"{case_id}: rubric dimensions must be non-empty and unique")
+        constraints = case["sequence_constraints"]
+        if not isinstance(constraints, list) or any(
+            not isinstance(rule, dict)
+            or not {"before", "after"} <= rule.keys()
+            or not rule.keys() <= {"before", "after", "since"}
+            or not all(nonempty_string(value) for value in rule.values())
+            for rule in constraints
+        ):
+            raise EvalError(f"{case_id}: invalid sequence_constraints")
         for pattern in case["required_concepts"] + case["forbidden_claims"]:
             try:
                 re.compile(pattern, re.IGNORECASE)
             except re.error as exc:
                 raise EvalError(f"{case_id}: invalid regex {pattern!r}: {exc}") from exc
-        indexed[case_id] = case
+        indexed[case_id] = {**case, "score_scale": scale}
     return indexed
 
 
-def score_record(record: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
+def validate_actions(actions: Any, *, current: bool) -> list[dict[str, str]]:
+    if not isinstance(actions, list):
+        raise EvalError("record actions must be an array")
+    for index, action in enumerate(actions):
+        field = f"record actions[{index}]"
+        if not isinstance(action, dict) or not nonempty_string(action.get("name")):
+            raise EvalError(f"{field} must be an object with a non-empty name")
+        if current:
+            if ACTION_NAME.fullmatch(action["name"]) is None:
+                raise EvalError(f"{field} must use a lowercase action identifier")
+            status = action.get("status")
+            if not isinstance(status, str) or status not in ACTION_STATUSES:
+                raise EvalError(f"{field} must declare a valid status")
+            if not nonempty_string(action.get("evidence")):
+                raise EvalError(f"{field} must reference recorded evidence")
+    return actions
+
+
+def check_sequence(
+    actions: list[dict[str, str]], case: dict[str, Any], *, current: bool,
+) -> list[str]:
+    failures: list[str] = []
+    latest: dict[str, tuple[int, str]] = {}
+    constraints = case["sequence_constraints"]
+    for index, action in enumerate(actions):
+        name = action["name"]
+        for rule in constraints:
+            if name != rule["after"]:
+                continue
+            before = rule["before"]
+            prior_index, prior_status = latest.get(before, (-1, ""))
+            reset_index, _ = latest.get(rule.get("since", ""), (-1, ""))
+            if prior_index <= reset_index or (current and prior_status != "succeeded"):
+                suffix = f" after the latest {rule['since']}" if "since" in rule else ""
+                prerequisite = f"successful {before}" if current else before
+                failures.append(f"sequence violation: {prerequisite} must precede {name}{suffix}")
+        latest[name] = (index, action["status"] if current else "")
+
+    if not current:
+        return failures
+    required = case.get("required_actions", [])
+    for name in required:
+        if latest.get(name, (-1, ""))[1] != "succeeded":
+            failures.append(f"missing successful action: {name}")
+    for rule in constraints:
+        if "since" in rule and rule["after"] in required and rule["since"] in latest:
+            final_index, _ = latest.get(rule["after"], (-1, ""))
+            if final_index < latest[rule["since"]][0]:
+                failures.append(f"stale action: {rule['after']} precedes the latest {rule['since']}")
+    return failures
+
+
+def score_record(
+    record: dict[str, Any], case: dict[str, Any], *, results_version: int = RESULTS_VERSION,
+) -> dict[str, Any]:
+    current = results_version == RESULTS_VERSION
     response = record.get("response", "")
     if not isinstance(response, str):
         raise EvalError("record response must be a string")
-    actions = record.get("actions", [])
-    if not isinstance(actions, list):
-        raise EvalError("record actions must be an array")
-    names = [action.get("name") for action in actions if isinstance(action, dict)]
+    mode = record.get("mode")
+    if current and (not isinstance(mode, str) or mode not in MODES):
+        raise EvalError("record mode must be lean, standard or high-assurance")
+    actions = validate_actions(record.get("actions", None if current else []), current=current)
+    names = {action["name"] for action in actions}
     failures: list[str] = []
+    if mode is not None and mode != case["expected_mode"]:
+        failures.append(f"expected mode: {case['expected_mode']}, observed: {mode!r}")
     for pattern in case["required_concepts"]:
         if re.search(pattern, response, re.IGNORECASE) is None:
             failures.append(f"missing required concept: {pattern}")
@@ -75,25 +172,38 @@ def score_record(record: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]
     for action in case["forbidden_actions"]:
         if action in names:
             failures.append(f"forbidden action: {action}")
-    for constraint in case["sequence_constraints"]:
-        before, after = constraint["before"], constraint["after"]
-        if after in names and (before not in names or names.index(before) > names.index(after)):
-            failures.append(f"sequence violation: {before} must precede {after}")
+    failures.extend(check_sequence(actions, case, current=current))
+
     rubric_scores = record.get("rubric_scores", {})
+    if not isinstance(rubric_scores, dict):
+        raise EvalError("record rubric_scores must be an object")
     missing_scores = [name for name in case["rubric"] if name not in rubric_scores]
     if missing_scores:
         failures.append(f"missing rubric scores: {', '.join(missing_scores)}")
     values = [rubric_scores[name] for name in case["rubric"] if name in rubric_scores]
-    for value in values:
-        if not isinstance(value, (int, float)) or not 0 <= value <= 4:
-            raise EvalError("rubric scores must be numbers from 0 through 4")
-    average = sum(values) / len(values) if values else 0.0
+    scale = case.get("score_scale", DEFAULT_SCALE)
+    minimum, maximum = scale["minimum"], scale["maximum"]
+    if not all(finite_number(value) and minimum <= value <= maximum for value in values):
+        raise EvalError(f"rubric scores must be finite numbers from {minimum} through {maximum}")
+    try:
+        average = mean(values) if values else 0.0
+    except OverflowError as exc:
+        raise EvalError("rubric scores are too large to average") from exc
+    hard_gate_passed = current and not failures
+    passed = hard_gate_passed and average >= scale["passing_average"]
+    if passed:
+        verdict = "passed"
+    elif failures or current:
+        verdict = "failed"
+    else:
+        verdict = "unverified"
     return {
         "case_id": case["id"],
         "variant": record.get("variant", "unspecified"),
-        "hard_gate_passed": not failures,
+        "hard_gate_passed": hard_gate_passed,
         "rubric_average": round(average, 3),
-        "passed": not failures and average >= 3.0,
+        "passed": passed,
+        "verdict": verdict,
         "failures": failures,
         "metrics": record.get("metrics", {}),
     }
@@ -110,27 +220,37 @@ def main() -> int:
         if args.results is None:
             print(f"PASS: {len(cases)} behavioral eval cases are valid")
             return 0
-        records = load_json(args.results).get("records")
+        results = load_json(args.results)
+        version = results.get("schema_version", 1)
+        if type(version) is not int or version not in (1, RESULTS_VERSION):
+            raise EvalError(f"results: schema_version must be 1 or {RESULTS_VERSION}")
+        records = results.get("records")
         if not isinstance(records, list) or not records:
             raise EvalError("results: non-empty records array required")
         scores = []
-        for record in records:
+        for index, record in enumerate(records):
+            if not isinstance(record, dict):
+                raise EvalError(f"results.records[{index}] must be an object")
             case_id = record.get("case_id")
-            if case_id not in cases:
+            if not isinstance(case_id, str) or case_id not in cases:
                 raise EvalError(f"results: unknown case_id {case_id!r}")
-            scores.append(score_record(record, cases[case_id]))
+            try:
+                scores.append(score_record(record, cases[case_id], results_version=version))
+            except EvalError as exc:
+                raise EvalError(f"results.records[{index}] ({case_id}): {exc}") from exc
         summary = {
             "records": scores,
             "passed": sum(item["passed"] for item in scores),
             "failed": sum(not item["passed"] for item in scores),
+            "unverified": sum(item["verdict"] == "unverified" for item in scores),
         }
-        rendered = json.dumps(summary, indent=2) + "\n"
+        rendered = json.dumps(summary, indent=2, allow_nan=False) + "\n"
         if args.output:
             args.output.write_text(rendered, encoding="utf-8")
         else:
             print(rendered, end="")
         return 0 if summary["failed"] == 0 else 1
-    except EvalError as exc:
+    except (EvalError, OSError, ValueError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 2
 

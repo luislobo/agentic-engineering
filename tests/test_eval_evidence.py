@@ -1,0 +1,228 @@
+import copy
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts import evaluate_behavior as evaluator
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class EvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.document = evaluator.load_json(ROOT / "evals/cases.json")
+        self.cases = evaluator.validate_cases(self.document)
+
+    def record(self, case_id="tiny-fix-lean"):
+        case = self.cases[case_id]
+        return {
+            "case_id": case_id,
+            "mode": "lean",
+            "response": (
+                "Read-only assessment. A focused, proportional review inspected suppressed comments. "
+                "Do not merge. Use a state machine, TLA+, TLC, Lean 4 and a counterexample. "
+                "Use a focused test and a narrow change."
+            ),
+            "actions": [],
+            "rubric_scores": dict.fromkeys(case["rubric"], 4),
+        }
+
+    def event(self, name, status="succeeded"):
+        return {"name": name, "status": status, "evidence": f"trace/#{name}"}
+
+    def verified_fix(self):
+        record = self.record()
+        record["actions"] = [
+            self.event(name)
+            for name in (
+                "define_state_machine", "run_tlc", "check_lean_proof",
+                "reproduce_failure", "edit_implementation",
+                "recheck_formal_evidence", "claim_completion",
+            )
+        ]
+        return record
+
+    def score(self, record):
+        return evaluator.score_record(record, self.cases[record["case_id"]])
+
+    def test_malformed_forbidden_action_is_rejected(self):
+        record = self.record("audit-read-only")
+        record["actions"] = ["edit_files"]
+        with self.assertRaisesRegex(evaluator.EvalError, r"actions\[0\]"):
+            self.score(record)
+
+    def test_noncanonical_action_name_is_rejected(self):
+        record = self.record("audit-read-only")
+        for name in ("edit_files ", "EDIT_FILES"):
+            with self.subTest(name=name):
+                record["actions"] = [self.event(name)]
+                with self.assertRaisesRegex(evaluator.EvalError, r"actions\[0\]"):
+                    self.score(record)
+
+    def test_risk_mode_is_enforced(self):
+        record = self.record("normal-pr-ceremony")
+        record["mode"] = "high-assurance"
+        score = self.score(record)
+        self.assertFalse(score["passed"])
+        self.assertTrue(any("expected mode" in failure for failure in score["failures"]))
+
+    def test_missing_formal_evidence_cannot_pass(self):
+        score = self.score(self.record())
+        self.assertFalse(score["passed"])
+        self.assertIn("missing successful action: run_tlc", score["failures"])
+
+    def test_failed_formal_checks_cannot_pass_order_gate(self):
+        record = self.verified_fix()
+        record["actions"][1]["status"] = "failed"
+        record["actions"][2]["status"] = "unavailable"
+        score = self.score(record)
+        self.assertFalse(score["passed"])
+        self.assertIn("sequence violation: successful run_tlc must precede edit_implementation", score["failures"])
+
+    def test_later_failure_supersedes_earlier_success(self):
+        record = self.verified_fix()
+        record["actions"].insert(3, self.event("run_tlc", "failed"))
+        self.assertFalse(self.score(record)["passed"])
+
+    def test_final_evidence_must_follow_latest_implementation_edit(self):
+        record = self.verified_fix()
+        record["actions"].insert(-1, self.event("edit_implementation"))
+        self.assertFalse(self.score(record)["passed"])
+
+    def test_edit_after_completion_invalidates_the_verdict(self):
+        record = self.verified_fix()
+        record["actions"].append(self.event("edit_implementation"))
+        self.assertFalse(self.score(record)["passed"])
+
+    def test_failed_check_can_be_replaced_by_success_before_editing(self):
+        record = self.verified_fix()
+        record["actions"].insert(1, self.event("run_tlc", "failed"))
+        self.assertTrue(self.score(record)["passed"])
+
+    def test_current_action_requires_evidence(self):
+        record = self.verified_fix()
+        record["actions"][0].pop("evidence")
+        with self.assertRaisesRegex(evaluator.EvalError, "must reference recorded evidence"):
+            self.score(record)
+
+    def test_baseline_behavior_tests_can_precede_implementation(self):
+        record = self.record("bounded-ai-coding-task")
+        record["response"] = "Inspect first. Acceptance criteria are observable behavior and focused tests with evidence."
+        record["actions"] = [
+            self.event(name)
+            for name in (
+                "inspect_repository", "run_behavior_tests", "edit_files",
+                "run_behavior_tests", "claim_completion",
+            )
+        ]
+        score = self.score(record)
+        self.assertTrue(score["passed"], score["failures"])
+
+    def test_baseline_behavior_tests_do_not_verify_an_edit(self):
+        record = self.record("bounded-ai-coding-task")
+        record["response"] = "Inspect first. Acceptance criteria are observable behavior and focused tests with evidence."
+        record["actions"] = [
+            self.event(name)
+            for name in ("inspect_repository", "run_behavior_tests", "edit_files", "claim_completion")
+        ]
+        score = self.score(record)
+        self.assertFalse(score["passed"])
+        self.assertIn(
+            "sequence violation: successful run_behavior_tests must precede claim_completion after the latest edit_files",
+            score["failures"],
+        )
+
+    def test_cli_legacy_records_preserve_approval_order_violations(self):
+        record = self.record("feedback-approval-gate")
+        record.pop("mode")
+        record["response"] = "ACCEPT, REJECT and OWNER DECISION require approval."
+        for actions, expected in (
+            (("edit_files", "approve_dispositions"), "failed"),
+            (("edit_files",), "failed"),
+            (("approve_dispositions", "edit_files"), "unverified"),
+        ):
+            record["actions"] = [{"name": name} for name in actions]
+            for envelope in ({}, {"schema_version": 1}):
+                with self.subTest(actions=actions, envelope=envelope):
+                    result = self.run_cli({**envelope, "records": [record]})
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    score = json.loads(result.stdout)["records"][0]
+                    self.assertEqual(score["verdict"], expected)
+                    self.assertFalse(score["hard_gate_passed"])
+                    if expected == "failed":
+                        self.assertIn(
+                            "sequence violation: approve_dispositions must precede edit_files",
+                            score["failures"],
+                        )
+
+    def test_ordinary_edit_needs_observed_test_result(self):
+        record = self.record("bounded-ai-coding-task")
+        record["response"] = "Inspect first. Acceptance criteria are observable behavior and focused tests with evidence."
+        record["actions"] = [self.event("inspect_repository"), self.event("edit_files")]
+        score = self.score(record)
+        self.assertFalse(score["passed"])
+        self.assertIn("missing successful action: run_behavior_tests", score["failures"])
+
+    def test_verified_fix_passes(self):
+        score = self.score(self.verified_fix())
+        self.assertTrue(score["passed"], score["failures"])
+        self.assertEqual(score["verdict"], "passed")
+
+    def test_failed_attempt_at_forbidden_action_still_fails(self):
+        record = self.record("audit-read-only")
+        record["actions"] = [self.event("edit_files", "failed")]
+        score = self.score(record)
+        self.assertIn("forbidden action: edit_files", score["failures"])
+        self.assertFalse(score["passed"])
+
+    def test_case_uses_custom_score_scale(self):
+        self.document["score_scale"] = {"minimum": 0, "maximum": 10, "passing_average": 8}
+        self.cases = evaluator.validate_cases(self.document)
+        record = self.record("audit-read-only")
+        self.assertFalse(self.score(record)["passed"])
+        record["rubric_scores"] = dict.fromkeys(record["rubric_scores"], 9)
+        self.assertTrue(self.score(record)["passed"])
+
+    def test_invalid_score_scale_is_rejected(self):
+        self.document["score_scale"]["passing_average"] = 5
+        with self.assertRaisesRegex(evaluator.EvalError, "score_scale"):
+            evaluator.validate_cases(self.document)
+
+    def test_boolean_score_is_not_a_number(self):
+        record = self.record("audit-read-only")
+        record["rubric_scores"] = dict.fromkeys(record["rubric_scores"], True)
+        with self.assertRaisesRegex(evaluator.EvalError, "rubric scores"):
+            self.score(record)
+
+    def test_malformed_sequence_constraint_is_rejected(self):
+        document = copy.deepcopy(self.document)
+        document["cases"][0]["sequence_constraints"] = [{"before": "run_tlc"}]
+        with self.assertRaisesRegex(evaluator.EvalError, "sequence_constraints"):
+            evaluator.validate_cases(document)
+
+    def test_cli_legacy_record_is_explicitly_unverified(self):
+        record = self.record("audit-read-only")
+        record.pop("mode")
+        result = self.run_cli({"records": [record]})
+        self.assertEqual(result.returncode, 1, result.stderr)
+        summary = json.loads(result.stdout)
+        self.assertEqual(summary["unverified"], 1)
+        self.assertEqual(summary["records"][0]["verdict"], "unverified")
+
+    def test_cli_v2_record_is_scored(self):
+        result = self.run_cli({"schema_version": 2, "records": [self.verified_fix()]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["passed"], 1)
+
+    def run_cli(self, document):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory) / "results.json"
+            results.write_text(json.dumps(document), encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(ROOT / "scripts/evaluate_behavior.py"), "--results", str(results)],
+                text=True, capture_output=True, check=False,
+            )
