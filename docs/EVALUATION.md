@@ -6,13 +6,19 @@ authorization or adding unearned ceremony. Both are required.
 
 ## Cases
 
-evals/cases.json covers narrow fixes, an ordinary PR, a high-risk migration, audit-only intent,
+evals/cases.json covers narrow fixes, an ordinary PR, a high-risk migration, paused rollout
+resumption, audit-only intent,
 approval-gated feedback closure, incomplete readiness evidence, separate merge authorization,
 an everyday AI-coding task that must inspect before editing and finish with evidence, and a
 skill-routing case that selects one primary plus a distinct companion without stacking workflows,
 and GitHub review through configured Codex, Claude managed review, Claude GitHub Actions,
 Antigravity automation, or local evidence fallback without requiring Copilot.
 Each case defines deterministic hard gates and a small human-scored rubric.
+
+For `rollout-resume-fresh-evidence`, use a simulated clock, a saved checkpoint, and stage-specific
+health and authorization fixtures. Record successful health evidence only when the observation
+window has elapsed and the checks pass. Record successful authorization only when the decision
+owner's approval covers the stage being advanced.
 
 Validate the suite with:
 
