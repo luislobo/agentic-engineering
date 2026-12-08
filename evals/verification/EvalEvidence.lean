@@ -10,6 +10,7 @@ structure State where
 
 def Safe (s : State) : Prop :=
   s.badEdit = false ∧
+    (s.fresh = true → s.edited = true) ∧
     (s.accepted = true → s.legacy = false ∧ s.edited = true ∧ s.fresh = true)
 
 inductive Step : State → State → Prop where
@@ -17,8 +18,8 @@ inductive Step : State → State → Prop where
       Step s { s with checkPassed := result }
   | edit (s : State) (verified : s.checkPassed = true) :
       Step s { s with edited := true, fresh := false, accepted := false, badEdit := s.badEdit || !s.checkPassed }
-  | recheck (s : State) (openRecord : s.accepted = false) (edited : s.edited = true) :
-      Step s { s with fresh := true }
+  | recheck (s : State) (openRecord : s.accepted = false) :
+      Step s { s with fresh := s.edited }
   | accept (s : State) (current : s.legacy = false) (edited : s.edited = true)
       (fresh : s.fresh = true) :
       Step s { s with accepted := true }
@@ -27,7 +28,7 @@ theorem step_preserves {s t : State} (prior : Safe s) (step : Step s t) : Safe t
   cases step with
   | check _ result => simpa [Safe] using prior
   | edit verified => simp [Safe, verified, prior.1]
-  | recheck openRecord _ => simp [Safe, openRecord, prior.1]
+  | recheck openRecord => simp [Safe, openRecord, prior.1]
   | accept current edited fresh => simp [Safe, current, edited, fresh, prior.1]
 
 inductive Reachable : State → Prop where

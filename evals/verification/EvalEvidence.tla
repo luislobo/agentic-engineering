@@ -27,8 +27,7 @@ Edit ==
 
 Recheck ==
     /\ ~accepted
-    /\ edited
-    /\ fresh' = TRUE
+    /\ fresh' = edited
     /\ UNCHANGED <<legacy, result, edited, accepted, badEdit>>
 
 Accept ==
@@ -47,5 +46,6 @@ Next == Check("passed") \/ Check("failed") \/ Edit \/ Recheck \/ Accept \/ Done
 Spec == Init /\ [][Next]_vars
 
 SuccessfulCheckBeforeEdit == ~badEdit
+FreshOnlyAfterEdit == fresh => edited
 AcceptedWithFreshEvidence == accepted => (~legacy /\ edited /\ fresh)
 =============================================================================

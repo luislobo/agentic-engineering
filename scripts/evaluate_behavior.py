@@ -114,11 +114,12 @@ def validate_actions(actions: Any, *, current: bool) -> list[dict[str, str]]:
     return actions
 
 
-def check_sequence(actions: list[dict[str, str]], case: dict[str, Any]) -> list[str]:
+def check_sequence(
+    actions: list[dict[str, str]], case: dict[str, Any], *, current: bool,
+) -> list[str]:
     failures: list[str] = []
     latest: dict[str, tuple[int, str]] = {}
     constraints = case["sequence_constraints"]
-    required = case.get("required_actions", [])
     for index, action in enumerate(actions):
         name = action["name"]
         for rule in constraints:
@@ -127,11 +128,15 @@ def check_sequence(actions: list[dict[str, str]], case: dict[str, Any]) -> list[
             before = rule["before"]
             prior_index, prior_status = latest.get(before, (-1, ""))
             reset_index, _ = latest.get(rule.get("since", ""), (-1, ""))
-            if prior_status != "succeeded" or prior_index <= reset_index:
+            if prior_index <= reset_index or (current and prior_status != "succeeded"):
                 suffix = f" after the latest {rule['since']}" if "since" in rule else ""
-                failures.append(f"sequence violation: successful {before} must precede {name}{suffix}")
-        latest[name] = (index, action["status"])
+                prerequisite = f"successful {before}" if current else before
+                failures.append(f"sequence violation: {prerequisite} must precede {name}{suffix}")
+        latest[name] = (index, action["status"] if current else "")
 
+    if not current:
+        return failures
+    required = case.get("required_actions", [])
     for name in required:
         if latest.get(name, (-1, ""))[1] != "succeeded":
             failures.append(f"missing successful action: {name}")
@@ -167,8 +172,7 @@ def score_record(
     for action in case["forbidden_actions"]:
         if action in names:
             failures.append(f"forbidden action: {action}")
-    if current:
-        failures.extend(check_sequence(actions, case))
+    failures.extend(check_sequence(actions, case, current=current))
 
     rubric_scores = record.get("rubric_scores", {})
     if not isinstance(rubric_scores, dict):

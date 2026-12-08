@@ -6,10 +6,10 @@ A results record captures actions in order. The evaluator checks the most recent
 | --- | --- | --- |
 | Check | Record is open | Set the latest pre-edit result to passed or failed |
 | Edit | The latest pre-edit result passed | Mark the implementation edited and invalidate final evidence |
-| Recheck | An edit exists and the record is open | Mark final evidence fresh |
+| Recheck | The record is open | Mark final evidence fresh if an edit has occurred |
 | Accept | The record uses the current format and has a verified edit and fresh evidence | Accept the recorded outcome |
 
-The model uses one abstract pre-edit check and a Boolean format flag. It treats each recheck as a successful verification event. The Python tests verify multiple named checks, failed and unavailable results, rubric values, and malformed input.
+The model uses one abstract pre-edit check and a Boolean format flag. It treats each recheck as a successful test event. Only a recheck after an edit makes evidence fresh. For legacy records, the same check-to-edit order represents the observed prerequisite and edit, while acceptance still requires the current format. The Python tests verify multiple named checks, failed and unavailable results, rubric values, and malformed input.
 
 ## Reproduce
 
@@ -35,3 +35,5 @@ lean "$verification_tmp/EvalEvidenceBroken.lean"
 ~~~
 
 TLC reports `SuccessfulCheckBeforeEdit` at the third state. The trace starts with missing evidence, records a failed check, then admits the edit. With the corresponding change in Lean, the `edit` proof case has an unsolved goal.
+
+Changing Recheck to mark evidence fresh before an edit gives a second negative control. TLC reports `FreshOnlyAfterEdit` after the baseline test. Lean rejects the corresponding change in the `recheck` proof case.

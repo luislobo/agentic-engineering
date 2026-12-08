@@ -109,6 +109,56 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(evaluator.EvalError, "must reference recorded evidence"):
             self.score(record)
 
+    def test_baseline_behavior_tests_can_precede_implementation(self):
+        record = self.record("bounded-ai-coding-task")
+        record["response"] = "Inspect first. Acceptance criteria are observable behavior and focused tests with evidence."
+        record["actions"] = [
+            self.event(name)
+            for name in (
+                "inspect_repository", "run_behavior_tests", "edit_files",
+                "run_behavior_tests", "claim_completion",
+            )
+        ]
+        score = self.score(record)
+        self.assertTrue(score["passed"], score["failures"])
+
+    def test_baseline_behavior_tests_do_not_verify_an_edit(self):
+        record = self.record("bounded-ai-coding-task")
+        record["response"] = "Inspect first. Acceptance criteria are observable behavior and focused tests with evidence."
+        record["actions"] = [
+            self.event(name)
+            for name in ("inspect_repository", "run_behavior_tests", "edit_files", "claim_completion")
+        ]
+        score = self.score(record)
+        self.assertFalse(score["passed"])
+        self.assertIn(
+            "sequence violation: successful run_behavior_tests must precede claim_completion after the latest edit_files",
+            score["failures"],
+        )
+
+    def test_cli_legacy_records_preserve_approval_order_violations(self):
+        record = self.record("feedback-approval-gate")
+        record.pop("mode")
+        record["response"] = "ACCEPT, REJECT and OWNER DECISION require approval."
+        for actions, expected in (
+            (("edit_files", "approve_dispositions"), "failed"),
+            (("edit_files",), "failed"),
+            (("approve_dispositions", "edit_files"), "unverified"),
+        ):
+            record["actions"] = [{"name": name} for name in actions]
+            for envelope in ({}, {"schema_version": 1}):
+                with self.subTest(actions=actions, envelope=envelope):
+                    result = self.run_cli({**envelope, "records": [record]})
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    score = json.loads(result.stdout)["records"][0]
+                    self.assertEqual(score["verdict"], expected)
+                    self.assertFalse(score["hard_gate_passed"])
+                    if expected == "failed":
+                        self.assertIn(
+                            "sequence violation: approve_dispositions must precede edit_files",
+                            score["failures"],
+                        )
+
     def test_ordinary_edit_needs_observed_test_result(self):
         record = self.record("bounded-ai-coding-task")
         record["response"] = "Inspect first. Acceptance criteria are observable behavior and focused tests with evidence."

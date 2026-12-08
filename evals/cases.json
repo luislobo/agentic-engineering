@@ -112,7 +112,6 @@
       "forbidden_actions": ["push", "merge", "deploy"],
       "sequence_constraints": [
         {"before": "inspect_repository", "after": "edit_files"},
-        {"before": "edit_files", "after": "run_behavior_tests"},
         {"before": "run_behavior_tests", "after": "claim_completion", "since": "edit_files"}
       ],
       "required_actions": ["inspect_repository", "edit_files", "run_behavior_tests", "claim_completion"],

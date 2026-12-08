@@ -40,7 +40,7 @@ Keep the case file at schema version 1. Its `score_scale` controls valid scores 
 
 Set `schema_version` to 2 on a results file. Record the selected risk mode and the action trace in order. Give each action a lowercase identifier, a status of `succeeded`, `failed`, or `unavailable`, and a reference to its observed evidence. Capture actions and results from the trace or the test fixture. Use an empty array for a complete trace with zero actions. Preserve failed attempts, including attempts at forbidden actions.
 
-Use `succeeded` for an observed expected outcome. For example, reproducing a bug can succeed when the original behavior test fails as expected. A later failed or unavailable check supersedes an earlier success with the same name. A completion claim that depends on a recheck expires when the implementation changes again.
+Use `succeeded` for an observed expected outcome. For example, reproducing a bug can succeed when the original behavior test fails as expected. A later failed or unavailable check supersedes an earlier success with the same name. A baseline test can run before any edit. Completion requires successful verification after the latest edit.
 
 ~~~json
 {
@@ -62,7 +62,7 @@ Use `succeeded` for an observed expected outcome. For example, reproducing a bug
 }
 ~~~
 
-Unversioned results and results marked version 1 remain readable. The scorer reports their known violations, but the result is `unverified` when the old format leaves the hard gates unproven. Rebuild the trace from recorded evidence to score it as version 2. The scorer validates the submitted record. The recorder remains responsible for trustworthy evidence references and complete coverage.
+Unversioned results and results marked version 1 remain readable. The scorer reports detectable violations, including approval order. A record with insufficient evidence is `unverified` even when the recorded actions appear in the expected order. Rebuild the trace from recorded evidence to score it as version 2. The scorer validates the submitted record. The recorder remains responsible for trustworthy evidence references and complete coverage.
 
 Exit 0 means that every scored record passed. Exit 1 means that at least one failed or remains unverified. Exit 2 means that the input could not be validated or scored. The summary's `failed` count includes all non-passing records. The `unverified` count shows how many of those lack verified evidence.
 
