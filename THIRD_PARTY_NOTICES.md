@@ -26,10 +26,11 @@ bundle the source writing skill.
 
 ## Published essays
 
-Josh Bleecher Snyder's articles and Peter Yang's accompanying essay are cited
-as methodological inspiration. This repository paraphrases ideas and provides
-independent software-specific expression; it does not grant rights to or
-redistribute the article text.
+Josh Bleecher Snyder’s articles and Peter Yang’s accompanying essay informed the workflows.
+Addy Osmani’s Planning and Task Breakdown skill informed the keeper plan fields. The toolkit
+uses independently written guidance and templates.
+
+[Workflow and rollout sources](skills/agentic-engineering/references/attribution.md)
 
 ## Building Toward Computer Use with Anthropic
 

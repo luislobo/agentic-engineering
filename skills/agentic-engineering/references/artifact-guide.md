@@ -114,7 +114,10 @@ Describe:
 - rejected prototype elements;
 - open risks and owners.
 
-Link each increment to decisions and invariants.
+For consequential increments, record expected files, dependent increments, and an executable
+acceptance check with its expected result. Link the increment to its decisions and invariants.
+When a check fails, identify the smallest increment that explains the failure. Keep a regression
+check for a confirmed defect where it can reproduce the behavior.
 
 ## Validation
 
@@ -123,7 +126,9 @@ Maintain a traceability table:
 | Goal or invariant | Evidence | Command or environment | Result | Remaining risk |
 |---|---|---|---|---|
 
-Record exact checks, not “tests passed.” Include adversarial findings and their disposition.
+Record each check and its result. Include adversarial findings and their disposition. For formal
+evidence, record the invariant, assumptions and bounds, verified revision, tool version,
+configuration, command, and observed outcome. Link the counterexample or proof and state its limits.
 
 ## Rollout
 
@@ -137,7 +142,9 @@ Define:
 - owners and escalation;
 - explicit production authorization.
 
-Do not treat deployment success as rollout success.
+For each stage, record the evidence needed to advance and the person who owns the decision.
+Before waiting or handing off, save the last verified stage, its evidence, and the next
+permitted check or action. Recheck the current signals and authorization before advancing.
 
 ## Handoff
 
@@ -150,5 +157,6 @@ Provide concise answers to:
 - Which design choices are deliberate and load-bearing?
 - How is the system observed, operated, and rolled back?
 - Which residual risks remain and who owns them?
+- What was last verified, and what may the next owner do?
 
 Prefer this system model over a tour of files and classes.

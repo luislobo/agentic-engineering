@@ -106,8 +106,8 @@ Rationale:
 
 ## Implementation increments
 
-| Increment | Behavior | Decisions and invariants | Acceptance evidence |
-|---|---|---|---|
+| Increment | Behavior and invariants | Expected files | Dependencies | Acceptance check and expected result |
+|---|---|---|---|---|
 
 ## Migration and compatibility
 
@@ -122,23 +122,29 @@ Rationale:
 
 ## Adversarial findings
 
+## Formal verification evidence, when applicable
+
+| Invariant and assumptions | Revision, tool version, and configuration | Command and outcome | Counterexample or proof limit |
+|---|---|---|---|
+
 ## Accepted residual risks
 """,
     "08-rollout.md": """# Rollout plan: {project}
 
-## Stage and blast radius
+## Stages
 
-## Preconditions
+| Stage and blast radius | Preconditions | Signal and observation window | Evidence and decision owner |
+|---|---|---|---|
 
-## Success, warning, and abort signals
-
-## Observability
-
-## Observation period
+## Pause, abort, and escalation conditions
 
 ## Rollback or forward recovery
 
-## Owners and escalation
+## Resume checkpoint
+
+Last verified stage and evidence:
+
+Earliest next check or authorized action:
 
 ## Production authorization
 """,
@@ -157,6 +163,8 @@ Rationale:
 ## How is the system observed, operated, and rolled back?
 
 ## Which residual risks remain and who owns them?
+
+## What was last verified, and what may the next owner do?
 """,
 }
 
