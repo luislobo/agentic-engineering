@@ -53,7 +53,27 @@ retrieved yields **Unknown**. See [GITHUB_REVIEW.md](GITHUB_REVIEW.md).
 
 ## Why the manifests differ
 
-The hosts agree on the Agent Skills directory format but use different package schemas and installation flows. A universal manifest would either omit useful metadata or contain fields rejected by another host. The keeper therefore shares behavior and splits only packaging.
+The hosts share the Agent Skills directory format. Agent Plugins 1.0.0 also defines a common
+root manifest. This repository uses the entry points in the platform table while the supported
+clients have different discovery requirements.
+[Agent Plugins 1.0.0 specification](https://agent-plugins.org/specification)
+
+### Portable manifest trial
+
+The December 2026 trial used a temporary package with a schema-valid root `plugin.json`,
+OpenAI metadata under `extensions.com.openai`, and the same five `skills/` directories. The
+trial package carried its marketplace files separately and omitted host-specific plugin manifests.
+
+| Client | Observed result |
+| --- | --- |
+| Codex CLI 0.171.0 | The app server read the package from a local repository marketplace and listed all five skills. |
+| Copilot CLI 1.0.68 | The CLI installed the package from an isolated local marketplace and reported five skills. |
+| Claude Code 2.1.319 | The session-scoped plugin inventory could not find the portable package. The current Claude adapter listed all five skills with the same inventory command. |
+| Antigravity workspace installer | `skills@1.10.1` copied all five skills to `.agents/skills/` in a disposable workspace. This check covered installer output. |
+
+Keep the supported entry points until the portable package passes the corresponding native
+discovery and install checks. Compare the skill inventory and verify that a host can still
+invoke a skill and read one of its bundled references before changing its entry point.
 
 ## Official documentation reviewed
 
