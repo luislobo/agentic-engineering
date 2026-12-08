@@ -231,16 +231,18 @@ def main() -> int:
 
     for file_name in FILES_BY_MODE[args.mode]:
         target = artifact_dir / file_name
-        if target.exists():
-            print(f"kept existing: {target}")
-            skipped += 1
-            continue
-
         content = TEMPLATES[file_name].format(
             project=project_name,
             mode=args.mode,
         )
-        target.write_text(content, encoding="utf-8")
+        try:
+            file = target.open("x", encoding="utf-8")
+        except FileExistsError:
+            print(f"kept existing: {target}")
+            skipped += 1
+            continue
+        with file:
+            file.write(content)
         print(f"created: {target}")
         created += 1
 
