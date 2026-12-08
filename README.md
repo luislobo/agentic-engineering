@@ -4,10 +4,9 @@ A portable plugin and skill pack for reliable daily AI coding and nontrivial sof
 
 Created and maintained by [Luis Lobo](https://github.com/luislobo).
 
-This repository is currently distributed privately for Luis Lobo and explicitly authorized
-collaborators. Portability refers to using the same skills across supported agent hosts; it does
-not imply public availability or support. The package is MIT-licensed so authorized copies have
-clear reuse terms and can preserve compatible third-party notices.
+This public repository distributes the skills under the [MIT License](LICENSE). See
+[Credits and attribution](#credits-and-attribution) for the original work, adapted material,
+and upstream sources.
 
 ## What it contains
 
@@ -19,17 +18,6 @@ clear reuse terms and can preserve compatible third-party notices.
 | `pr-readiness` | A strictly read-only pull-request readiness report |
 | `pr-feedback-closure` | Approval-gated feedback triage, minimum-effective repairs, evidence-backed replies, verified resolution, and readiness reporting |
 
-The workflow combines five distinct perspectives:
-
-1. Josh Bleecher Snyder’s vertically integrated, differential agent engineering.
-2. Ramziddin’s Solid Skills, integrated through Luis Lobo’s fork.
-3. Peter Yang’s human-craft and 25/50/25 concepts, adapted from writing to software engineering.
-4. Luis Lobo’s independently authored PR review lifecycle.
-5. DeepLearning.AI and Anthropic’s course material on multimodal prompting, structured outputs,
-   prompt caching, tool use, and computer use, adapted into a reliable AI-coding workflow.
-
-They are not collapsed into one doctrine. Outcomes, safety, repository rules, language idioms, and measured evidence decide conflicts.
-
 ## Why this is a plugin
 
 Each workflow is a self-contained Agent Skill. The plugin is the distribution layer: it installs the related skills as one versioned package and adds only the metadata each host requires.
@@ -38,7 +26,8 @@ No custom MCP server is bundled. GitHub work uses the host’s connected GitHub 
 
 ## Install
 
-The repository is private, so the selected client must be able to authenticate to GitHub.
+Install from the public GitHub repository. Authorize the selected host for the repositories
+and pull requests it will work on.
 
 ### Codex
 
@@ -208,13 +197,31 @@ Luis Lobo's original work is available under the [MIT License](LICENSE). Adapted
 methodological inspirations are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md),
 [NOTICE.md](NOTICE.md), and the skill-level attribution references.
 
-## Credits
+## Credits and attribution
 
-- [Josh Bleecher Snyder, “Claude Is Not a Compiler”](https://blog.exe.dev/claude-is-not-a-compiler/)
-- [Josh Bleecher Snyder, “Differential Spec Analysis”](https://commaok.xyz/ai/differential-spec/)
-- [ramziddin/solid-skills](https://github.com/ramziddin/solid-skills) and [luislobo/solid-skills](https://github.com/luislobo/solid-skills)
-- [Peter Yang’s 25/50/25 essay](https://creatoreconomy.so/p/use-my-no-ai-slop-skill-to-remove-20-ai-slop-patterns) and [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop)
-- Luis Lobo’s independently authored PR review lifecycle
-- DeepLearning.AI and Anthropic’s *Building Toward Computer Use with Anthropic*, taught by Colt Steele and introduced by Andrew Ng
+- **Luis Lobo** created and maintains the skill pack. His original work includes the PR review
+  lifecycle, the risk-scaled workflow, and the formal verification guide and retry example.
+  [Project author](https://github.com/luislobo)
+- **Josh Bleecher Snyder** inspired the system design workflow and its use of independent
+  implementations to expose gaps in a specification.
+  [Claude Is Not a Compiler](https://blog.exe.dev/claude-is-not-a-compiler/),
+  [Differential Spec Analysis](https://commaok.xyz/ai/differential-spec/)
+- **Ramziddin** created Solid Skills. The `implementation-quality` skill adapts its guidance on
+  testing, clean code, SOLID, and design patterns through Luis Lobo’s fork.
+  [Solid Skills](https://github.com/ramziddin/solid-skills),
+  [pinned revision of the fork](https://github.com/luislobo/solid-skills/commit/8c223a0ca0551f575ea1cd820cefbb15164be516)
+- **Peter Yang** inspired the 25/50/25 ownership model and the practice of detecting weak spots
+  before making targeted edits. The software guidance adapts those ideas from his writing skill.
+  [25/50/25 essay](https://creatoreconomy.so/p/use-my-no-ai-slop-skill-to-remove-20-ai-slop-patterns),
+  [pinned No AI Slop source](https://github.com/petergyang/no-ai-slop/tree/61c21c351da4dcb40946a11fead978f2078a2c65)
+- **DeepLearning.AI and Anthropic** provided the course that informed the prompting, context
+  caching, and tool-use guidance in `reliable-ai-coding`. Colt Steele taught the course and
+  Andrew Ng introduced it.
+  [Building Toward Computer Use with Anthropic](https://www.deeplearning.ai/courses/building-toward-computer-use-with-anthropic)
+- **The TLA+ and Lean teams** provide the tools used in the verification examples. Leslie
+  Lamport created TLA+. TLC checks the state model, and Lean 4 checks the accompanying proof.
+  [TLA+](https://lamport.azurewebsites.net/tla/tla.html), [TLC](https://github.com/tlaplus/tlaplus),
+  [Lean 4 by Leonardo de Moura and Sebastian Ullrich](https://lean-lang.org/papers/lean4.pdf)
 
-See [NOTICE.md](NOTICE.md), the [agentic-engineering attribution](skills/agentic-engineering/references/attribution.md), and the [reliable-ai-coding attribution](skills/reliable-ai-coding/references/attribution.md) for pinned revisions, adaptation boundaries, and licensing notes.
+The notices record source revisions, adaptation boundaries, and preserved third-party licenses.
+[NOTICE.md](NOTICE.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
