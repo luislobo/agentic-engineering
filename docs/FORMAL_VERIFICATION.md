@@ -51,6 +51,16 @@ AWS engineers reported DynamoDB replication and group-membership bugs that requi
 
 From the repository root, use Java, a TLA+ tools JAR, and Lean 4 on your `PATH`. Set `TLA2TOOLS_JAR` to the absolute path of the JAR. The results below were checked with TLA+ tools 1.7.4 (TLC 2.19) and Lean 4.19.0. [TLA+ tools releases](https://github.com/tlaplus/tlaplus/releases) · [Lean installation](https://lean-lang.org/install/)
 
+Run the same check as GitHub Actions from the repository root.
+
+~~~sh
+python3 scripts/check_retry_verification.py
+~~~
+
+CI downloads the pinned TLC and Lean releases and checks their SHA-256 hashes before use. The runner prints the counterexample and failed proof case in the job log. The [CI gate model](formal-verification/ci/README.md) explains how the runner distinguishes an expected rejection from a tool error.
+
+To run the individual checks from the root, use the following commands.
+
 ```sh
 cd docs/formal-verification/retry
 retry_tmp=$(mktemp -d)

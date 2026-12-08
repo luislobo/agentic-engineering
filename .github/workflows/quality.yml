@@ -33,3 +33,35 @@ jobs:
           scripts/sync_agent_instructions.py
           scripts/sync_shared_references.py
           skills/agentic-engineering/scripts/scaffold_engineering.py
+
+  formal-retry:
+    name: TLC and Lean 4 retry example
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned formal verification tools
+        shell: bash
+        env:
+          TLC_VERSION: '1.7.4'
+          TLC_SHA256: '936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88'
+          LEAN_VERSION: '4.19.0'
+          LEAN_SHA256: '6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe'
+        run: |
+          tool_dir=$(mktemp -d "$RUNNER_TEMP/agentic-formal.XXXXXX")
+          lean_archive="lean-$LEAN_VERSION-linux.tar.zst"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/tlaplus/tlaplus/releases/download/v$TLC_VERSION/tla2tools.jar" \
+            --output "$tool_dir/tla2tools.jar"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/$lean_archive" \
+            --output "$tool_dir/$lean_archive"
+          printf '%s  %s\n' "$TLC_SHA256" "$tool_dir/tla2tools.jar" \
+            "$LEAN_SHA256" "$tool_dir/$lean_archive" | sha256sum --check
+          tar --extract --zstd --file "$tool_dir/$lean_archive" --directory "$tool_dir"
+          printf '%s\n' "$tool_dir/lean-$LEAN_VERSION-linux/bin" >> "$GITHUB_PATH"
+          printf 'TLA2TOOLS_JAR=%s\n' "$tool_dir/tla2tools.jar" >> "$GITHUB_ENV"
+      - name: Check the retry model, proof, and negative controls
+        run: python3 scripts/check_retry_verification.py
