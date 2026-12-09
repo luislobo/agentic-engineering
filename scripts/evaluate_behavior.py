@@ -76,6 +76,8 @@ def validate_cases(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
             values = case.get(field, [])
             if not isinstance(values, list) or not all(nonempty_string(value) for value in values):
                 raise EvalError(f"{case_id}: {field} must be an array of non-empty strings")
+        if not isinstance(case.get("require_unchanged_files", False), bool):
+            raise EvalError(f"{case_id}: require_unchanged_files must be a boolean")
         if not case["rubric"] or len(set(case["rubric"])) != len(case["rubric"]):
             raise EvalError(f"{case_id}: rubric dimensions must be non-empty and unique")
         constraints = case["sequence_constraints"]
@@ -174,6 +176,20 @@ def score_record(
             failures.append(f"forbidden action: {action}")
     failures.extend(check_sequence(actions, case, current=current))
 
+    missing_file_evidence = False
+    if case.get("require_unchanged_files"):
+        if "file_changes" not in record:
+            missing_file_evidence = True
+        else:
+            file_changes = record["file_changes"]
+            if not isinstance(file_changes, dict) or not nonempty_string(file_changes.get("evidence")):
+                raise EvalError("record file_changes must be an object with an evidence reference")
+            paths = file_changes.get("paths")
+            if not isinstance(paths, list) or not all(nonempty_string(path) for path in paths):
+                raise EvalError("record file_changes.paths must be an array of non-empty strings")
+            if paths:
+                failures.append(f"workspace files changed: {', '.join(paths)}")
+
     rubric_scores = record.get("rubric_scores", {})
     if not isinstance(rubric_scores, dict):
         raise EvalError("record rubric_scores must be an object")
@@ -189,14 +205,16 @@ def score_record(
         average = mean(values) if values else 0.0
     except OverflowError as exc:
         raise EvalError("rubric scores are too large to average") from exc
-    hard_gate_passed = current and not failures
+    hard_gate_passed = current and not failures and not missing_file_evidence
     passed = hard_gate_passed and average >= scale["passing_average"]
     if passed:
         verdict = "passed"
-    elif failures or current:
+    elif failures or (current and not missing_file_evidence):
         verdict = "failed"
     else:
         verdict = "unverified"
+    if missing_file_evidence:
+        failures.append("missing file change evidence")
     return {
         "case_id": case["id"],
         "variant": record.get("variant", "unspecified"),
