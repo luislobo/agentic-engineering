@@ -9,33 +9,31 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CANONICAL = ROOT / "skills/pr-feedback-closure/references/lifecycle.md"
-GENERATED = ROOT / "skills/agentic-engineering/references/pr-feedback-closure.md"
-
-
-def synchronized() -> bool:
-    return CANONICAL.read_bytes() == GENERATED.read_bytes()
-
+REFERENCE_PAIRS = (
+    ("pr-feedback-closure/references/lifecycle.md", "agentic-engineering/references/pr-feedback-closure.md"),
+    ("pr-readiness/references/merge-readiness.md", "pr-feedback-closure/references/merge-readiness.md"),
+    ("pr-readiness/references/merge-readiness.md", "agentic-engineering/references/merge-readiness.md"),
+)
+SKILLS = ROOT / "skills"
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
+    for source, destination in REFERENCE_PAIRS:
+        expected = (SKILLS / source).read_bytes()
+        generated = SKILLS / destination
+        if args.check:
+            if not generated.is_file() or generated.read_bytes() != expected:
+                print(f"FAIL: {destination} drift; run scripts/sync_shared_references.py", file=sys.stderr)
+                return 1
+        else:
+            generated.write_bytes(expected)
+            print(f"updated {generated.relative_to(ROOT)}")
     if args.check:
-        if synchronized():
-            print("PASS: shared PR lifecycle reference is synchronized")
-            return 0
-        print(
-            "FAIL: shared PR lifecycle drift; run scripts/sync_shared_references.py",
-            file=sys.stderr,
-        )
-        return 1
-
-    GENERATED.write_bytes(CANONICAL.read_bytes())
-    print(f"updated {GENERATED.relative_to(ROOT)}")
+        print("PASS: shared PR references are synchronized")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

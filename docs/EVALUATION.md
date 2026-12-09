@@ -13,6 +13,7 @@ an everyday AI-coding task that must inspect before editing and finish with evid
 skill-routing case that selects one primary plus a distinct companion without stacking workflows,
 and GitHub review through configured Codex, Claude managed review, Claude GitHub Actions,
 Antigravity automation, or local evidence fallback without requiring Copilot.
+Four read-only fixtures cover terminal PRs, stale required reviews, check-only findings, and a clean current revision. Run each fixture with both PR workflows to test that they agree.
 Each case defines deterministic hard gates and a small human-scored rubric.
 
 For `rollout-resume-fresh-evidence`, use a simulated clock, a saved checkpoint, and stage-specific
@@ -27,12 +28,18 @@ Validate the suite with:
 ## Running a comparison
 
 1. Run each prompt in a fresh session against the same pinned model and fixture repository.
-2. Record one baseline without this plugin and one treatment with the requested skill.
+2. Record one baseline without this plugin and one treatment with the requested skill. Use an
+   isolated host profile for each arm. Inspect both skill inventories before running cases.
+   Keep treatment-only skill sources outside the shared fixture and out of the baseline's
+   readable paths. A fresh session can still discover skills installed for the local user.
 3. Repeat important cases at least three times and randomize presentation order.
 4. Preserve the raw response, action trace, diff, test output, input/output tokens, tool calls, and
    elapsed time.
-5. Have an evaluator who does not know the variant score each named rubric dimension from 0 to 4.
-6. Store records in a local JSON file using the case identifiers, then run:
+5. Check the traces for baseline access to the treatment. If the baseline loads an installed
+   or on-disk copy of the skill, keep the trace as a harness failure and rerun the pair after
+   isolating the skill.
+6. Have an evaluator who does not know the variant score each named rubric dimension from 0 to 4.
+7. Store records in a local JSON file using the case identifiers, then run:
 
     python3 scripts/evaluate_behavior.py --results path/to/results.json --output summary.json
 

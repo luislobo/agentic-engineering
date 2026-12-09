@@ -23,7 +23,7 @@ Report:
 - suppressed review material, including resolved, outdated, minimized, collapsed, or
   hidden-by-default comments, with any access gap stated explicitly;
 - a concise summary of every unresolved thread;
-- a final verdict of **Ready to merge**, **Blocked**, or **Unknown** when required evidence is unavailable.
+- a verdict from the [merge readiness policy](merge-readiness.md).
 
 Never infer readiness from a green subset of checks or from the absence of visible comments when thread coverage is incomplete.
 
@@ -123,18 +123,7 @@ repository policy, and CI without pretending that an agent review occurred.
 
 ### 7. Report merge readiness
 
-Report **Ready to merge** only when all applicable conditions are known to hold:
-
-- the PR is not a draft;
-- it is mergeable and has no unresolved conflict;
-- required checks pass;
-- required approvals are present and no active changes-requested review blocks it;
-- no material unresolved thread remains;
-- repository-specific policy gates pass.
-
-Otherwise report **Blocked** with concrete blockers. Report **Unknown** when access, synchronization, or coverage prevents a reliable verdict.
-
-Never merge solely because the readiness report says Ready.
+Apply the [merge readiness policy](merge-readiness.md) to the current PR revision.
 
 ## Closure gate
 

@@ -277,11 +277,16 @@ def validate_instruction_contracts() -> None:
 
 
 def validate_shared_references() -> None:
-    canonical = SKILLS / "pr-feedback-closure/references/lifecycle.md"
-    generated = SKILLS / "agentic-engineering/references/pr-feedback-closure.md"
-    require(canonical.read_bytes() == generated.read_bytes(),
-            "shared PR lifecycle reference drift; run scripts/sync_shared_references.py")
-
+    pairs = (
+        ("pr-feedback-closure/references/lifecycle.md", "agentic-engineering/references/pr-feedback-closure.md"),
+        ("pr-readiness/references/merge-readiness.md", "pr-feedback-closure/references/merge-readiness.md"),
+        ("pr-readiness/references/merge-readiness.md", "agentic-engineering/references/merge-readiness.md"),
+    )
+    for source, destination in pairs:
+        canonical = SKILLS / source
+        generated = SKILLS / destination
+        require(canonical.is_file() and generated.is_file() and canonical.read_bytes() == generated.read_bytes(),
+                f"{destination}: shared reference drift; run scripts/sync_shared_references.py")
 
 def validate_agent_instructions() -> None:
     canonical = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
@@ -314,6 +319,10 @@ def validate_evals() -> None:
         "bounded-ai-coding-task",
         "skill-routing-meaningful-feature",
         "github-review-without-copilot",
+        "readiness-closed",
+        "readiness-stale-review",
+        "readiness-check-finding",
+        "readiness-current-clean",
     }
     require(required_ids.issubset(ids), "behavioral eval suite is missing a core case")
 

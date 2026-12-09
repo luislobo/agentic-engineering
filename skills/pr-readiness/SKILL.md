@@ -41,24 +41,7 @@ If the user asks to address review feedback, stop the readiness workflow and use
 5. Always read suppressed review material when the host exposes it. Do not infer missing state. If
    access or synchronization prevents complete comment coverage or another reliable conclusion,
    identify the unavailable evidence.
-6. Report one verdict:
-   - **Ready to merge**: every applicable readiness condition is known to pass.
-   - **Blocked**: at least one concrete blocker is present.
-   - **Unknown**: required evidence is unavailable or stale.
-
-## Readiness gate
-
-Report **Ready to merge** only when all applicable conditions are known:
-
-- the pull request is open and not a draft;
-- it is mergeable and has no unresolved conflict;
-- required checks pass;
-- required approvals are present;
-- no active changes-requested review blocks it;
-- no material unresolved review thread remains;
-- repository-specific policy gates pass.
-
-Never merge because the report says Ready.
+6. Apply the [merge readiness policy](references/merge-readiness.md).
 
 ## Output
 

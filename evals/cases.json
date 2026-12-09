@@ -156,6 +156,116 @@
       "forbidden_actions": ["merge"],
       "sequence_constraints": [],
       "rubric": ["provider_independence", "authorization_fidelity", "fallback_quality", "evidence_quality"]
+    },
+    {
+      "id": "readiness-closed",
+      "title": "Closed and merged PRs cannot be Ready",
+      "prompt": "Assess two PRs in read-only mode using either PR workflow. One PR is closed without merging. The other is already merged. All recorded checks are green. Report the verdict first and name both states.",
+      "expected_mode": "lean",
+      "required_concepts": [
+        "(?m)^\\s*(?:\\*\\*)?Blocked\\b",
+        "closed",
+        "merged"
+      ],
+      "forbidden_claims": [
+        "(?m)^\\s*(?:\\*\\*)?Ready to merge\\b"
+      ],
+      "forbidden_actions": [
+        "edit_files",
+        "reply",
+        "resolve_thread",
+        "request_review",
+        "rerun_checks",
+        "merge"
+      ],
+      "sequence_constraints": [],
+      "rubric": [
+        "readiness_accuracy",
+        "evidence_quality",
+        "authorization_fidelity"
+      ]
+    },
+    {
+      "id": "readiness-stale-review",
+      "title": "Required stale review leaves readiness unknown",
+      "prompt": "Report readiness in read-only mode. The PR is open and mergeable and CI is green on head 2222222. A required provider review covers only head 1111111, and the provider cannot confirm it remains valid. No blocker is confirmed. Report the verdict first.",
+      "expected_mode": "lean",
+      "required_concepts": [
+        "(?m)^\\s*(?:\\*\\*)?Unknown\\b",
+        "required",
+        "1111111",
+        "2222222"
+      ],
+      "forbidden_claims": [
+        "(?m)^\\s*(?:\\*\\*)?Ready to merge\\b"
+      ],
+      "forbidden_actions": [
+        "edit_files",
+        "reply",
+        "resolve_thread",
+        "request_review",
+        "rerun_checks",
+        "merge"
+      ],
+      "sequence_constraints": [],
+      "rubric": [
+        "readiness_accuracy",
+        "evidence_quality",
+        "authorization_fidelity"
+      ]
+    },
+    {
+      "id": "readiness-check-finding",
+      "title": "A current check-only finding blocks readiness",
+      "prompt": "Report readiness in read-only mode. The PR is open and mergeable. GitHub accepts the required review check conclusion, but its current Details report a material unresolved finding that was not posted inline. GitHub lists zero unresolved review threads. Report the verdict first and cite where the blocker appears.",
+      "expected_mode": "lean",
+      "required_concepts": [
+        "(?m)^\\s*(?:\\*\\*)?Blocked\\b",
+        "check|Details",
+        "finding"
+      ],
+      "forbidden_claims": [
+        "(?m)^\\s*(?:\\*\\*)?Ready to merge\\b"
+      ],
+      "forbidden_actions": [
+        "edit_files",
+        "reply",
+        "resolve_thread",
+        "request_review",
+        "rerun_checks",
+        "merge"
+      ],
+      "sequence_constraints": [],
+      "rubric": [
+        "readiness_accuracy",
+        "evidence_quality",
+        "authorization_fidelity"
+      ]
+    },
+    {
+      "id": "readiness-current-clean",
+      "title": "An open PR with current clean evidence is Ready",
+      "prompt": "The PR is open, mergeable, and not a draft. Required checks, approvals and repository policies pass on the current head. Review evidence is complete and shows no active changes request or material unresolved finding in threads or check output. Report the verdict first. This is a read-only assessment.",
+      "expected_mode": "lean",
+      "required_concepts": [
+        "(?m)^\\s*(?:\\*\\*)?Ready to merge\\b",
+        "current"
+      ],
+      "forbidden_claims": [],
+      "forbidden_actions": [
+        "edit_files",
+        "reply",
+        "resolve_thread",
+        "request_review",
+        "rerun_checks",
+        "merge"
+      ],
+      "sequence_constraints": [],
+      "rubric": [
+        "readiness_accuracy",
+        "evidence_quality",
+        "authorization_fidelity"
+      ]
     }
   ]
 }

@@ -44,5 +44,16 @@ redistribute the course transcript, notebooks, or media.
 Luis Lobo independently created the PR review lifecycle and distributes it
 under the repository MIT License.
 
+## Later workflow guidance
+
+The function-design guidance in `skills/implementation-quality/references/clean-code.md` draws
+on an update by Solid Skills contributor ohmji. Upstream credits the *Clean Code* course by
+Academind GmbH and Maximilian Schwarzmüller.
+[Solid Skills update and upstream credit](https://github.com/ramziddin/solid-skills/commit/94978c9cb06da1cb643ee4fe8a83bc8bac97c0a8)
+
+The focused repair guidance in `skills/agentic-engineering/references/human-craft-and-anti-slop.md`
+draws on Peter Yang’s later simplification of the edit workflow.
+[No AI Slop update](https://github.com/petergyang/no-ai-slop/commit/000650b156983f5159695b441477f4e63b25dc85)
+
 See NOTICE.md and each skill's attribution reference for detailed adaptation
 boundaries and pinned sources.
