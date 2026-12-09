@@ -18,6 +18,14 @@ This skill paraphrases that process and independently adds:
 - a generalized comparison rubric;
 - traceability, rollout, and handoff requirements.
 
+## Increment planning and staged rollout
+
+The artifact guide draws on Addy Osmani’s planning and task breakdown skill for dependencies,
+expected files, and executable acceptance checks. The rollout record draws on Josh Bleecher
+Snyder’s migration article for observable stage gates and resuming after a wait.
+[Planning and Task Breakdown](https://github.com/addyosmani/agent-skills/blob/main/skills/planning-and-task-breakdown/SKILL.md),
+[Have an Agent Babysit Your Migrations](https://blog.exe.dev/autopilot-migrations)
+
 ## Bundled Solid perspective
 
 The companion implementation-quality perspective is sourced from:
