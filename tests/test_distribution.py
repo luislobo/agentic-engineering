@@ -29,6 +29,14 @@ class DistributionTests(unittest.TestCase):
             },
         )
 
+    def test_both_pr_workflows_ship_the_same_readiness_policy(self):
+        skills = ROOT / "skills"
+        canonical = skills / "pr-readiness/references/merge-readiness.md"
+        self.assertTrue(canonical.is_file(), "Missing canonical merge readiness policy")
+        for skill in ("pr-feedback-closure", "agentic-engineering"):
+            policy = skills / skill / "references/merge-readiness.md"
+            self.assertEqual(policy.read_bytes(), canonical.read_bytes())
+
     def test_local_links_are_self_contained(self):
         validator.validate_links()
 

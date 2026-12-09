@@ -90,6 +90,14 @@ provider credential it requires. Fork pull requests may not receive provider sec
 `pull_request`; skip them or require a trusted approval instead of switching to a privileged
 trigger that executes the fork's code.
 
+## Review findings in check output
+
+For the current PR head, inspect the provider check's details and annotations as well as inline
+threads. Claude Code Review can report findings that GitHub rejected as inline comments in check
+details. It can also carry an older result forward when the diff is unchanged. Confirm which
+revision the evidence applies to and whether the provider explicitly carried it forward. See the
+[Claude Code Review check output documentation](https://code.claude.com/docs/en/code-review-pull-requests#check-run-output).
+
 ## Other agents
 
 Use the active agent's documented GitHub app, review request, or comment trigger. Do not invent a
