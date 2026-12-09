@@ -52,6 +52,9 @@ Do not turn a repair into an unsolicited rewrite.
 
 Before editing, observe the repository's vocabulary, domain model, module boundaries, language idioms, error-handling style, test style, comments, documentation, and accepted level of abstraction.
 
+For a focused repair, identify the relevant conventions as you read the code and check the
+finished diff directly. Use the risk-mode artifacts for work that needs a decision record.
+
 Preserve choices that are clear and intentional. Do not flatten distinctive, effective code into generic “clean” architecture or force every module into identical shapes. Change a convention only when the outcome contract, an invariant, repository instructions, or measured evidence justifies the cost.
 
 Repository voice is not immunity from criticism. Name harmful conventions explicitly and resolve consequential changes through evidence or owner judgment.
@@ -91,7 +94,7 @@ After technical validation, answer each applicable check with pass or fail. If a
 8. Is every new abstraction, dependency, configuration option, and operational obligation justified now?
 9. Are comments and documentation complete, executable where appropriate, and focused on intent rather than narration?
 10. Does the handoff accurately distinguish verified facts, inferences, decisions, and unresolved risk?
-11. Can a sharp reviewer understand why the change exists and where to challenge it without reverse-engineering generated bulk?
+11. Can a reviewer identify why the change exists, what behavior changed, and the evidence to inspect?
 12. Has the responsible human reviewed the load-bearing paths and accepted the result and residual risk?
 
 Scale the gate with the selected risk mode. Lean work can use a focused self-check. Standard work should add a reviewer or independent challenge when practical. High-assurance work should combine this gate with adversarial review and production-like evidence.
@@ -105,6 +108,9 @@ Scale the gate with the selected risk mode. Lean work can use a focused self-che
 Use all three without turning any of them into ritual. Explicit outcomes, safety and security invariants, repository instructions, language idioms, and evidence decide conflicts.
 
 ## Credits
+
+Yang’s later update informed the direct check for focused work and the emphasis on preserving
+relevant voice traits. [Upstream workflow update](https://github.com/petergyang/no-ai-slop/commit/000650b156983f5159695b441477f4e63b25dc85)
 
 This software-engineering adaptation is inspired by Peter Yang's [“Use My /No-AI-Slop Skill to Remove 20+ Patterns of AI Slop From Your Writing”](https://creatoreconomy.so/p/use-my-no-ai-slop-skill-to-remove-20-ai-slop-patterns) and the MIT-licensed [`petergyang/no-ai-slop`](https://github.com/petergyang/no-ai-slop) skill, inspected at commit [`61c21c3`](https://github.com/petergyang/no-ai-slop/commit/61c21c351da4dcb40946a11fead978f2078a2c65).
 

@@ -109,6 +109,21 @@ class User { }
 
 ---
 
+## Function design
+
+- Keep a function's main path at a consistent level of detail. Extract low-level work when a
+  named helper exposes a distinct operation, invariant, or responsibility.
+- Make externally visible effects discoverable at the call site. A function that reads an
+  invoice and then sends it should have a name like `sendInvoice`.
+- Group parameters when they represent a single domain concept. Prefer ordinary parameters
+  when each input has an independent meaning.
+- Use guards when they clarify preconditions. Keep related branches together when that makes
+  the alternatives easier to compare.
+
+These practices draw on Solid Skills contributor ohmji’s update. The upstream project credits
+Academind GmbH and Maximilian Schwarzmüller’s *Clean Code* course.
+[Upstream change and course credit](https://github.com/ramziddin/solid-skills/commit/94978c9cb06da1cb643ee4fe8a83bc8bac97c0a8)
+
 ## Object Calisthenics (9 Rules)
 
 Exercises to improve OO design. Follow strictly during practice, relax slightly in production.
