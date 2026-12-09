@@ -32,7 +32,7 @@
 
 - Rename the repository and plugin to `agentic-engineering`.
 - Rename the skills to `agentic-engineering`, `implementation-quality`, `pr-readiness`, and `pr-feedback-closure`.
-- Remove the old EPIC command aliases so every supported host exposes the same canonical names.
+- Remove legacy command aliases so every supported host exposes the same canonical names.
 - Update all manifests, marketplaces, documentation, tests, installation commands, and cross-skill references.
 
 ## 1.0.0 — 2026-07-23
