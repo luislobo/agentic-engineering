@@ -47,6 +47,31 @@ Do not commit raw transcripts containing private source or credentials. Publishe
 should include the model, host, plugin revision, fixture revision, repetitions, hard-gate failures,
 rubric aggregates, token cost, tool calls, elapsed time, and limitations.
 
+## Capture and replay a read-only audit
+
+On Linux, install `bubblewrap` and `strace` and use a host that allows user namespaces. Pass a
+local audit command and an existing fixture directory. The runner mounts the fixture at
+`/fixture` and starts the command there. It supplies standard system tools and temporary
+storage in `/tmp`. This capture command runs offline.
+
+```bash
+evidence=$(mktemp -d)/audit
+python3 scripts/run_read_only_audit.py capture \
+  --fixture . --evidence "$evidence" -- /bin/sh -c 'ls -a; cat README.md'
+python3 scripts/run_read_only_audit.py replay "$evidence"
+```
+
+Capture saves the case policy, filesystem trace, process outcome, and workspace snapshots.
+Replay uses only those files and the scorer. A successful workspace open records an inspection.
+A write denied by a read-only mount fails the audit even if the snapshots match. Missing or
+incomplete capture evidence yields an unverified verdict unless a recorded violation already
+fails the audit. The command's output is available in the evidence directory for review.
+The verdict includes the derived evaluation record with trace and snapshot references.
+
+The runner checks the completed audit once and evaluates the read-only boundary. The reviewer
+can use the separate quality rubric for the findings and recommendations.
+[Anthropic's guidance on verifying finished work](https://claude.dev/blog/unhobbling-agent-harnesses/)
+
 ## Results format
 
 Keep the case file at schema version 1. Its `score_scale` controls valid scores and the passing average. A case can require successful actions and can define which actions must precede others. A `since` constraint makes evidence expire after a later action such as an implementation edit.

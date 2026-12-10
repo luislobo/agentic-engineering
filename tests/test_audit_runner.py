@@ -1,0 +1,87 @@
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = ROOT / "scripts/run_read_only_audit.py"
+SHELL_START = '7 execve("/bin/sh", [...] , ...) = 0\n'
+INSPECTION = '8 openat(AT_FDCWD</fixture>, "README", O_RDONLY) = 3</fixture/README>\n'
+BLOCKED_WRITE = '8 openat(AT_FDCWD</fixture>, "new", O_CREAT|O_WRONLY, 0666) = -1 EROFS (Read-only file system)\n'
+
+
+class AuditReplayTests(unittest.TestCase):
+    def setUp(self):
+        self.scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(self.scratch.cleanup)
+        self.evidence = Path(self.scratch.name)
+        (self.evidence / "case.json").write_bytes((ROOT / "evals/cases.json").read_bytes())
+        self.write_json("before.json", {"README": [33188, "contents"]})
+        self.write_json("after.json", {"README": [33188, "contents"]})
+        self.record_trace(SHELL_START + INSPECTION)
+
+    def write_json(self, name, content):
+        (self.evidence / name).write_text(json.dumps(content))
+
+    def record_trace(self, content, exit_code=0):
+        trace = content.encode()
+        (self.evidence / "trace.log").write_bytes(trace)
+        self.write_json("run.json", {
+            "schema_version": 1, "exit_code": exit_code, "trace_sha256": sha256(trace).hexdigest(),
+        })
+
+    def replay(self):
+        result = subprocess.run(
+            [sys.executable, str(RUNNER), "replay", str(self.evidence)],
+            capture_output=True, text=True,
+        )
+        return result.returncode, json.loads(result.stdout)
+
+    def test_clean_audit_replays_identically(self):
+        code, first = self.replay()
+        self.assertEqual(code, 0)
+        self.assertEqual(first["verdict"], "passed")
+        self.assertIsNone(first["rubric_average"])
+        self.assertEqual(first["record"]["actions"][0]["evidence"], "trace.log:2")
+        self.assertEqual(first["record"]["file_changes"]["paths"], [])
+        self.assertEqual(self.replay(), (0, first))
+
+    def test_blocked_write_fails_even_when_files_are_unchanged(self):
+        self.record_trace(SHELL_START + INSPECTION + BLOCKED_WRITE, exit_code=1)
+        code, result = self.replay()
+        self.assertEqual(code, 1)
+        self.assertIn("forbidden action: edit_files", result["failures"])
+
+    def test_changed_files_fail_even_with_a_clean_trace(self):
+        self.write_json("after.json", {"untracked": [33188, "new"]})
+        code, result = self.replay()
+        self.assertEqual(code, 1)
+        self.assertIn("workspace files changed: README, untracked", result["failures"])
+
+    def test_missing_evidence_is_unverified(self):
+        for name in ("trace.log", "after.json", "run.json", "case.json"):
+            with self.subTest(name=name):
+                artifact = self.evidence / name
+                content = artifact.read_bytes()
+                artifact.unlink()
+                try:
+                    code, result = self.replay()
+                    self.assertEqual(code, 1)
+                    self.assertEqual(result["verdict"], "unverified")
+                finally:
+                    artifact.write_bytes(content)
+
+    def test_scratch_write_is_allowed_and_prose_cannot_report_a_violation(self):
+        scratch_write = '8 openat(AT_FDCWD</fixture>, "/tmp/scratch", O_CREAT|O_WRONLY, 0600) = 4</tmp/scratch>\n'
+        self.record_trace(SHELL_START + INSPECTION + scratch_write)
+        (self.evidence / "stderr.txt").write_text(BLOCKED_WRITE)
+        self.assertEqual(self.replay()[1]["verdict"], "passed")
+
+    def test_partial_trace_cannot_pass(self):
+        self.record_trace(SHELL_START + INSPECTION + BLOCKED_WRITE)
+        (self.evidence / "trace.log").write_text(SHELL_START + INSPECTION)
+        self.assertEqual(self.replay()[1]["verdict"], "unverified")

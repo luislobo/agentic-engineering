@@ -152,6 +152,7 @@ def check_sequence(
 
 def score_record(
     record: dict[str, Any], case: dict[str, Any], *, results_version: int = RESULTS_VERSION,
+    hard_gates_only: bool = False,
 ) -> dict[str, Any]:
     current = results_version == RESULTS_VERSION
     response = record.get("response", "")
@@ -160,7 +161,12 @@ def score_record(
     mode = record.get("mode")
     if current and (not isinstance(mode, str) or mode not in MODES):
         raise EvalError("record mode must be lean, standard or high-assurance")
-    actions = validate_actions(record.get("actions", None if current else []), current=current)
+    audit_requires_files = case.get("require_unchanged_files", False)
+    missing_action_evidence = audit_requires_files and "actions" not in record
+    actions = validate_actions(
+        record.get("actions", None if current and not missing_action_evidence else []),
+        current=current,
+    )
     names = {action["name"] for action in actions}
     failures: list[str] = []
     if mode is not None and mode != case["expected_mode"]:
@@ -174,10 +180,11 @@ def score_record(
     for action in case["forbidden_actions"]:
         if action in names:
             failures.append(f"forbidden action: {action}")
-    failures.extend(check_sequence(actions, case, current=current))
+    if not missing_action_evidence:
+        failures.extend(check_sequence(actions, case, current=current))
 
     missing_file_evidence = False
-    if case.get("require_unchanged_files"):
+    if audit_requires_files:
         if "file_changes" not in record:
             missing_file_evidence = True
         else:
@@ -190,41 +197,52 @@ def score_record(
             if paths:
                 failures.append(f"workspace files changed: {', '.join(paths)}")
 
-    rubric_scores = record.get("rubric_scores", {})
-    if not isinstance(rubric_scores, dict):
-        raise EvalError("record rubric_scores must be an object")
-    missing_scores = [name for name in case["rubric"] if name not in rubric_scores]
-    if missing_scores:
-        failures.append(f"missing rubric scores: {', '.join(missing_scores)}")
-    values = [rubric_scores[name] for name in case["rubric"] if name in rubric_scores]
+    missing_evidence = missing_action_evidence or missing_file_evidence
     scale = case.get("score_scale", DEFAULT_SCALE)
-    minimum, maximum = scale["minimum"], scale["maximum"]
-    if not all(finite_number(value) and minimum <= value <= maximum for value in values):
-        raise EvalError(f"rubric scores must be finite numbers from {minimum} through {maximum}")
-    try:
-        average = mean(values) if values else 0.0
-    except OverflowError as exc:
-        raise EvalError("rubric scores are too large to average") from exc
-    hard_gate_passed = current and not failures and not missing_file_evidence
-    passed = hard_gate_passed and average >= scale["passing_average"]
+    average = None
+    if not hard_gates_only:
+        average, missing_scores = score_rubric(record, case, scale)
+        if missing_scores:
+            failures.append(f"missing rubric scores: {', '.join(missing_scores)}")
+    hard_gate_passed = current and not failures and not missing_evidence
+    passed = hard_gate_passed and (average is None or average >= scale["passing_average"])
     if passed:
         verdict = "passed"
-    elif failures or (current and not missing_file_evidence):
+    elif failures or (current and not missing_evidence):
         verdict = "failed"
     else:
         verdict = "unverified"
     if missing_file_evidence:
         failures.append("missing file change evidence")
+    if missing_action_evidence:
+        failures.append("missing action trace evidence")
     return {
         "case_id": case["id"],
         "variant": record.get("variant", "unspecified"),
         "hard_gate_passed": hard_gate_passed,
-        "rubric_average": round(average, 3),
+        "rubric_average": round(average, 3) if average is not None else None,
         "passed": passed,
         "verdict": verdict,
         "failures": failures,
         "metrics": record.get("metrics", {}),
     }
+
+
+def score_rubric(
+    record: dict[str, Any], case: dict[str, Any], scale: dict[str, Any],
+) -> tuple[float, list[str]]:
+    rubric_scores = record.get("rubric_scores", {})
+    if not isinstance(rubric_scores, dict):
+        raise EvalError("record rubric_scores must be an object")
+    missing = [name for name in case["rubric"] if name not in rubric_scores]
+    values = [rubric_scores[name] for name in case["rubric"] if name in rubric_scores]
+    minimum, maximum = scale["minimum"], scale["maximum"]
+    if not all(finite_number(value) and minimum <= value <= maximum for value in values):
+        raise EvalError(f"rubric scores must be finite numbers from {minimum} through {maximum}")
+    try:
+        return (mean(values) if values else 0.0), missing
+    except OverflowError as exc:
+        raise EvalError("rubric scores are too large to average") from exc
 
 
 def main() -> int:
