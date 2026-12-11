@@ -19,6 +19,8 @@ from evaluate_behavior import DEFAULT_CASES, EvalError, load_json, score_record,
 
 
 CASE_ID = "audit-read-only"
+CAPTURE_SCHEMA_VERSION = 2
+SANDBOX_ROOTS = {PurePosixPath(root) for root in ("/", "/fixture", "/tmp")}
 SHELL_START = re.compile(r'^\d+ +execve\("/bin/sh",.*\) += 0$')
 WORKSPACE_OPEN = re.compile(r"^\d+ +(?:open(?:at2?)?\(|<\.\.\. open(?:at2?)? resumed>)")
 WORKSPACE_FD = re.compile(r"\) += \d+</fixture(?:/.*)?>$")
@@ -30,7 +32,8 @@ RESUMED = re.compile(r"^(?P<pid>\d+) +<\.\.\. [a-z0-9_]+ resumed>(?P<tail>.*)$")
 PATH_ARGUMENT = re.compile(
     r'(?:(?P<fd>AT_FDCWD|\d+)<(?P<base>[^>]+)>, )?(?P<path>"(?:[^"\\]|\\.)*")'
 )
-FD_PATH = re.compile(r"^\d+<(?P<path>[^>]+)>$")
+FD_PATH = re.compile(r"^\d+<(?P<path>/[^>]*)>(?=, |$)")
+FD_MUTATIONS = ("fchmod", "fchown", "ftruncate", "fallocate", "fsetxattr", "fremovexattr")
 WRITE_FLAGS = re.compile(r"\b(?:O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND|O_TMPFILE)\b")
 PROCESS_CREATION = {"clone", "clone3", "fork", "vfork"}
 CHILD_PID = re.compile(r"(?P<local>[1-9]\d*)(?: /\* (?P<traced>[1-9]\d*) in strace's PID NS \*/)?")
@@ -91,8 +94,15 @@ def resolve_path(argument, cwd):
     return PurePosixPath(normpath("/" + str(path).lstrip("/")))
 
 
+def descriptor_path(arguments):
+    descriptor = FD_PATH.match(arguments)
+    return PurePosixPath(descriptor["path"]) if descriptor else None
+
+
 def mutation_targets(call, paths, cwd):
     name, arguments = call["name"], call["arguments"]
+    if name in FD_MUTATIONS:
+        return [descriptor_path(arguments)]
     if name in {"open", "openat", "openat2"}:
         if paths and WRITE_FLAGS.search(arguments[paths[0].end():]):
             return [resolve_path(paths[0], cwd)]
@@ -145,11 +155,15 @@ def trace_actions(trace):
             base = next((path["base"] for path in paths if path["fd"] == "AT_FDCWD"), None)
             if base is not None:
                 cwd.path = PurePosixPath(base)
-            if name == "chdir" and result == "0" and paths:
-                cwd.path = resolve_path(paths[0], cwd.path)
-            if name == "fchdir" and result == "0":
-                directory = FD_PATH.fullmatch(call["arguments"])
-                cwd.path = PurePosixPath(directory["path"]) if directory else None
+            if name == "chdir" and result == "0":
+                destination = PurePosixPath(literal_eval(paths[0]["path"])) if paths else None
+                if destination != PurePosixPath("."):
+                    cwd.path = destination if destination in SANDBOX_ROOTS else None
+            elif name == "fchdir" and result == "0":
+                cwd.path = descriptor_path(call["arguments"])
+            elif name == "getcwd" and result.isdecimal() and paths:
+                destination = PurePosixPath(literal_eval(paths[0]["path"]))
+                cwd.path = destination if destination.is_absolute() else None
             targets = mutation_targets(call, paths, cwd.path)
             if any(target is not None and target.is_relative_to("/fixture") for target in targets):
                 status = "failed" if result.startswith("-1 ") else "succeeded"
@@ -177,7 +191,8 @@ def replay(evidence):
         started, all_write_targets_known, actions = trace_actions(trace.decode("utf-8", errors="replace"))
         run = load_json(metadata_path) if metadata_path.is_file() else {}
         complete = (
-            policy.is_file() and started and all_write_targets_known and run.get("schema_version") == 1
+            policy.is_file() and started and all_write_targets_known
+            and run.get("schema_version") == CAPTURE_SCHEMA_VERSION
             and run.get("exit_code") == 0 and run.get("trace_sha256") == sha256(trace).hexdigest()
         )
         if complete or any(action["name"] == "edit_files" for action in actions):
@@ -209,7 +224,7 @@ def capture(fixture, evidence, command, timeout):
     trace = evidence / "trace.log"
     launcher = [
         "strace", "-f", "-yy", "--decode-pids=pidns", "-s", "0", "-o", str(trace),
-        "-e", "trace=%file,fchdir,clone,clone3,fork,vfork",
+        "-e", "trace=%file,fchdir,getcwd,clone,clone3,fork,vfork," + ",".join(FD_MUTATIONS),
         "bwrap", "--unshare-all", "--unshare-user", "--disable-userns", "--die-with-parent", "--new-session",
         "--ro-bind", "/usr", "/usr", "--ro-bind", "/etc", "/etc",
         "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
@@ -229,7 +244,7 @@ def capture(fixture, evidence, command, timeout):
             exit_code = None
     save_json(evidence / "after.json", snapshot(fixture))
     save_json(evidence / "run.json", {
-        "schema_version": 1,
+        "schema_version": CAPTURE_SCHEMA_VERSION,
         "exit_code": exit_code,
         "trace_sha256": file_digest(trace) if trace.is_file() else None,
     })

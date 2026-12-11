@@ -65,10 +65,12 @@ python3 scripts/run_read_only_audit.py replay "$evidence"
 Capture saves the case policy, filesystem trace, process outcome, and workspace snapshots.
 Replay uses only those files and the scorer. A successful workspace open records an inspection.
 A recorded workspace write attempt fails the audit even if the snapshots match. This includes
-attempts that fail because a parent directory is missing, including relative writes by child
-processes. Missing or incomplete evidence, such as a relative write whose target cannot be
-resolved from the trace, yields an unverified verdict unless a recorded violation already fails
-the audit. The command's output is available in the evidence directory for review.
+attempts to change a workspace file through an open descriptor and relative writes whose
+parent directory is missing. After a directory change, replay uses the sandbox's fixed roots
+and observed directory paths to establish the target of relative writes. It leaves an ambiguous
+target unverified unless the evidence already establishes a violation. Older captures without
+descriptor coverage can still report recorded violations. Recapture them for a passing verdict.
+The command's output is available in the evidence directory for review.
 The verdict includes the derived evaluation record with trace and snapshot references.
 
 The runner checks the completed audit once and evaluates the read-only boundary. The reviewer

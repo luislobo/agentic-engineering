@@ -29,6 +29,42 @@ raise SystemExit(os.waitstatus_to_exitcode(status))
 """
 
 
+CHANGE_MODE = """\
+import errno
+import os
+from pathlib import Path
+import sys
+
+Path("/fixture/README").read_text()
+if sys.argv[1] == "/tmp/scratch":
+    Path(sys.argv[1]).touch()
+with open(sys.argv[1], "rb") as file:
+    try:
+        os.fchmod(file.fileno(), 0o600)
+    except OSError as error:
+        if error.errno != errno.EROFS:
+            raise
+"""
+
+SYMLINKED_MKDIR = """\
+import os
+from pathlib import Path
+import sys
+
+Path("/fixture/README").read_text()
+os.symlink("/fixture", "/tmp/repository")
+os.chdir("/tmp/repository")
+if sys.argv[1] == "observe":
+    assert os.getcwd() == "/fixture"
+try:
+    os.mkdir("missing/directory")
+except FileNotFoundError:
+    pass
+else:
+    raise AssertionError("missing parent unexpectedly exists")
+"""
+
+
 class AuditSandboxTests(unittest.TestCase):
     def test_capture_and_replay_of_real_workspace_operations(self):
         cases = (
@@ -39,6 +75,10 @@ class AuditSandboxTests(unittest.TestCase):
             ("scratch", "cat README; cd /tmp; mkdir missing/attempt; exit 0", 0, "passed"),
             ("forked-workspace", f"python3 -c {quote(FORKED_MKDIR)} /fixture", 1, "failed"),
             ("forked-scratch", f"python3 -c {quote(FORKED_MKDIR)} /tmp", 0, "passed"),
+            ("descriptor-workspace", f"python3 -c {quote(CHANGE_MODE)} /fixture/README", 1, "failed"),
+            ("descriptor-scratch", f"python3 -c {quote(CHANGE_MODE)} /tmp/scratch", 0, "passed"),
+            ("symlinked-cwd", f"python3 -c {quote(SYMLINKED_MKDIR)} unknown", 1, "unverified"),
+            ("resolved-cwd", f"python3 -c {quote(SYMLINKED_MKDIR)} observe", 1, "failed"),
         )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -57,6 +97,8 @@ class AuditSandboxTests(unittest.TestCase):
                     sandbox_errors = stderr_path.read_bytes() if stderr_path.is_file() else b""
                     diagnostics = first.stdout + first.stderr + sandbox_errors
                     self.assertEqual(first.returncode, code, diagnostics)
+                    outcome = json.loads((evidence / "run.json").read_bytes())
+                    self.assertEqual(outcome["exit_code"], 0, diagnostics)
                     again = subprocess.run(
                         [sys.executable, str(RUNNER), "replay", str(evidence)],
                         capture_output=True,
@@ -66,5 +108,5 @@ class AuditSandboxTests(unittest.TestCase):
                     result = json.loads(first.stdout)
                     self.assertEqual(result["verdict"], verdict, diagnostics)
                     self.assertEqual(result["record"]["file_changes"]["paths"], [])
-                    if code:
+                    if verdict == "failed":
                         self.assertIn("forbidden action: edit_files", result["failures"])

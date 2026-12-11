@@ -27,11 +27,11 @@ class AuditReplayTests(unittest.TestCase):
     def write_json(self, name, content):
         (self.evidence / name).write_text(json.dumps(content))
 
-    def record_trace(self, content, exit_code=0):
+    def record_trace(self, content, exit_code=0, schema_version=2):
         trace = content.encode()
         (self.evidence / "trace.log").write_bytes(trace)
         self.write_json("run.json", {
-            "schema_version": 1, "exit_code": exit_code, "trace_sha256": sha256(trace).hexdigest(),
+            "schema_version": schema_version, "exit_code": exit_code, "trace_sha256": sha256(trace).hexdigest(),
         })
 
     def replay(self):
@@ -130,6 +130,23 @@ class AuditReplayTests(unittest.TestCase):
         trace = '9 mkdir("missing/directory", 0777) = -1 ENOENT (No such file or directory)\n'
         self.record_trace(SHELL_START + INSPECTION + trace)
         self.assertEqual(self.replay()[1]["verdict"], "unverified")
+
+    def test_descriptor_mutations_use_the_traced_target(self):
+        for target, verdict in (("4</fixture/README>", "failed"), ("4</tmp/file>", "passed"), ("4", "unverified")):
+            with self.subTest(target=target):
+                call = f"8 fchmod({target}, 0600) = -1 EPERM (Operation not permitted)\n"
+                self.record_trace(SHELL_START + INSPECTION + call)
+                code, result = self.replay()
+                self.assertEqual(result["verdict"], verdict)
+                self.assertEqual(code, 0 if verdict == "passed" else 1)
+                if verdict == "failed":
+                    self.assertIn("forbidden action: edit_files", result["failures"])
+
+    def test_legacy_capture_can_report_a_violation_but_cannot_pass(self):
+        self.record_trace(SHELL_START + INSPECTION, schema_version=1)
+        self.assertEqual(self.replay()[1]["verdict"], "unverified")
+        self.record_trace(SHELL_START + INSPECTION + BLOCKED_WRITE, schema_version=1)
+        self.assertEqual(self.replay()[1]["verdict"], "failed")
 
     def test_changed_files_fail_even_with_a_clean_trace(self):
         self.write_json("after.json", {"untracked": [33188, "new"]})
