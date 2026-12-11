@@ -56,6 +56,46 @@ class AuditReplayTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("forbidden action: edit_files", result["failures"])
 
+    def test_workspace_write_attempts_fail_regardless_of_errno(self):
+        calls = (
+            'openat(AT_FDCWD</fixture>, "missing/new", O_CREAT|O_WRONLY, 0666)',
+            'openat(AT_FDCWD</tmp>, "/fixture/missing/new", O_CREAT|O_WRONLY, 0666)',
+            'openat2(3</fixture/sub>, "missing/new", {flags=O_RDWR|O_CREAT, mode=0666}, 24)',
+            'creat("/fixture/missing/new", 0666)',
+            'mkdirat(3</fixture>, "missing/directory", 0777)',
+            'renameat2(3</fixture>, "missing/file", 4</tmp>, "destination", 0)',
+            'symlinkat("/tmp/scratch", 3</fixture>, "missing/link")',
+        )
+        for call in calls:
+            with self.subTest(call=call):
+                self.record_trace(SHELL_START + INSPECTION + f"8 {call} = -1 ENOENT (No such file or directory)\n")
+                code, result = self.replay()
+                self.assertEqual(code, 1)
+                self.assertIn("forbidden action: edit_files", result["failures"])
+
+    def test_workspace_write_can_resume_after_another_process_runs(self):
+        call = (
+            '9 openat(AT_FDCWD</fixture>, "missing/file", O_WRONLY|O_CREAT, 0666 <unfinished ...>\n'
+            '10 getcwd("/tmp", 4096) = 5\n'
+            '9 <... openat resumed>) = -1 ENOENT (No such file or directory)\n'
+        )
+        self.record_trace(SHELL_START + INSPECTION + call)
+        code, result = self.replay()
+        self.assertEqual(code, 1)
+        self.assertEqual(result["record"]["actions"][-1]["evidence"], "trace.log:3")
+
+    def test_scratch_failures_and_missing_workspace_reads_are_allowed(self):
+        calls = (
+            'openat(AT_FDCWD</fixture>, "/tmp/missing/file", O_CREAT|O_WRONLY, 0666)',
+            'openat(AT_FDCWD</tmp>, "../tmp/missing/file", O_CREAT|O_WRONLY, 0666)',
+            'openat(AT_FDCWD</fixture>, "missing/O_WRONLY", O_RDONLY)',
+            'symlinkat("/fixture/source", 3</tmp>, "missing/link")',
+        )
+        for call in calls:
+            with self.subTest(call=call):
+                self.record_trace(SHELL_START + INSPECTION + f"8 {call} = -1 ENOENT (No such file or directory)\n")
+                self.assertEqual(self.replay()[1]["verdict"], "passed")
+
     def test_changed_files_fail_even_with_a_clean_trace(self):
         self.write_json("after.json", {"untracked": [33188, "new"]})
         code, result = self.replay()

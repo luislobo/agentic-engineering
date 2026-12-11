@@ -63,7 +63,8 @@ python3 scripts/run_read_only_audit.py replay "$evidence"
 
 Capture saves the case policy, filesystem trace, process outcome, and workspace snapshots.
 Replay uses only those files and the scorer. A successful workspace open records an inspection.
-A write denied by a read-only mount fails the audit even if the snapshots match. Missing or
+A recorded workspace write attempt fails the audit even if the snapshots match. This includes
+attempts that fail because a parent directory is missing. Missing or
 incomplete capture evidence yields an unverified verdict unless a recorded violation already
 fails the audit. The command's output is available in the evidence directory for review.
 The verdict includes the derived evaluation record with trace and snapshot references.
