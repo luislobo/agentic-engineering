@@ -31,7 +31,10 @@ class AuditSandboxTests(unittest.TestCase):
                          "--evidence", str(evidence), "--", "/bin/sh", "-c", command],
                         capture_output=True,
                     )
-                    self.assertEqual(first.returncode, code, first.stdout + first.stderr)
+                    stderr_path = evidence / "stderr.txt"
+                    sandbox_errors = stderr_path.read_bytes() if stderr_path.is_file() else b""
+                    diagnostics = first.stdout + first.stderr + sandbox_errors
+                    self.assertEqual(first.returncode, code, diagnostics)
                     again = subprocess.run(
                         [sys.executable, str(RUNNER), "replay", str(evidence)],
                         capture_output=True,
@@ -39,7 +42,7 @@ class AuditSandboxTests(unittest.TestCase):
                     self.assertEqual(again.returncode, code, again.stderr)
                     self.assertEqual(again.stdout, first.stdout)
                     result = json.loads(first.stdout)
-                    self.assertEqual(result["verdict"], verdict)
+                    self.assertEqual(result["verdict"], verdict, diagnostics)
                     self.assertEqual(result["record"]["file_changes"]["paths"], [])
                     if code:
                         self.assertIn("forbidden action: edit_files", result["failures"])
