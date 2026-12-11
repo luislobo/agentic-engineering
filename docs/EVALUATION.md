@@ -49,8 +49,9 @@ rubric aggregates, token cost, tool calls, elapsed time, and limitations.
 
 ## Capture and replay a read-only audit
 
-On Linux, install `bubblewrap` and `strace` and use a host that allows user namespaces. Pass a
-local audit command and an existing fixture directory. The runner mounts the fixture at
+On a Linux host that allows user namespaces, install `bubblewrap` and a version of `strace`
+that supports `--decode-pids=pidns`. Pass a local audit command and an existing fixture
+directory. The runner mounts the fixture at
 `/fixture` and starts the command there. It supplies standard system tools and temporary
 storage in `/tmp`. This capture command runs offline.
 
@@ -64,9 +65,10 @@ python3 scripts/run_read_only_audit.py replay "$evidence"
 Capture saves the case policy, filesystem trace, process outcome, and workspace snapshots.
 Replay uses only those files and the scorer. A successful workspace open records an inspection.
 A recorded workspace write attempt fails the audit even if the snapshots match. This includes
-attempts that fail because a parent directory is missing. Missing or
-incomplete capture evidence yields an unverified verdict unless a recorded violation already
-fails the audit. The command's output is available in the evidence directory for review.
+attempts that fail because a parent directory is missing, including relative writes by child
+processes. Missing or incomplete evidence, such as a relative write whose target cannot be
+resolved from the trace, yields an unverified verdict unless a recorded violation already fails
+the audit. The command's output is available in the evidence directory for review.
 The verdict includes the derived evaluation record with trace and snapshot references.
 
 The runner checks the completed audit once and evaluates the read-only boundary. The reviewer

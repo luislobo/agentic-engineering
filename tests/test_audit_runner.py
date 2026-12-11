@@ -96,6 +96,41 @@ class AuditReplayTests(unittest.TestCase):
                 self.record_trace(SHELL_START + INSPECTION + f"8 {call} = -1 ENOENT (No such file or directory)\n")
                 self.assertEqual(self.replay()[1]["verdict"], "passed")
 
+    def test_child_write_can_precede_the_fork_result(self):
+        trace = (
+            '7 clone(child_stack=NULL, flags=SIGCHLD <unfinished ...>\n'
+            '9 mkdir("missing/directory", 0777) = -1 ENOENT (No such file or directory)\n'
+            "7 <... clone resumed>) = 3 /* 9 in strace's PID NS */\n"
+        )
+        self.record_trace(SHELL_START + INSPECTION + trace)
+        code, result = self.replay()
+        self.assertEqual(code, 1)
+        self.assertIn("forbidden action: edit_files", result["failures"])
+        self.assertEqual(result["record"]["actions"][-1]["evidence"], "trace.log:4")
+
+    def test_forked_child_keeps_its_directory_when_parent_moves(self):
+        trace = (
+            '7 fork() = 9\n'
+            '7 chdir("/tmp") = 0\n'
+            '9 mkdir("missing/directory", 0777) = -1 ENOENT (No such file or directory)\n'
+        )
+        self.record_trace(SHELL_START + INSPECTION + trace)
+        self.assertIn("forbidden action: edit_files", self.replay()[1]["failures"])
+
+    def test_shared_working_directory_follows_changes_in_either_thread(self):
+        trace = (
+            '7 clone(child_stack=NULL, flags=CLONE_FS|CLONE_VM) = 9\n'
+            '9 chdir("/tmp") = 0\n'
+            '7 mkdir("missing/directory", 0777) = -1 ENOENT (No such file or directory)\n'
+        )
+        self.record_trace(SHELL_START + INSPECTION + trace)
+        self.assertEqual(self.replay()[1]["verdict"], "passed")
+
+    def test_unlocated_relative_write_cannot_pass(self):
+        trace = '9 mkdir("missing/directory", 0777) = -1 ENOENT (No such file or directory)\n'
+        self.record_trace(SHELL_START + INSPECTION + trace)
+        self.assertEqual(self.replay()[1]["verdict"], "unverified")
+
     def test_changed_files_fail_even_with_a_clean_trace(self):
         self.write_json("after.json", {"untracked": [33188, "new"]})
         code, result = self.replay()

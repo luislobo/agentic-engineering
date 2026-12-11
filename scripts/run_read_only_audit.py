@@ -3,6 +3,8 @@
 
 import argparse
 from ast import literal_eval
+from collections import defaultdict
+from dataclasses import dataclass
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
@@ -30,6 +32,9 @@ PATH_ARGUMENT = re.compile(
 )
 FD_PATH = re.compile(r"^\d+<(?P<path>[^>]+)>$")
 WRITE_FLAGS = re.compile(r"\b(?:O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND|O_TMPFILE)\b")
+PROCESS_CREATION = {"clone", "clone3", "fork", "vfork"}
+CHILD_PID = re.compile(r"(?P<local>[1-9]\d*)(?: /\* (?P<traced>[1-9]\d*) in strace's PID NS \*/)?")
+SHARED_DIRECTORY = re.compile(r"\bCLONE_FS\b")
 MUTATION_PATHS = {
     **dict.fromkeys((
         "chmod", "chown", "creat", "lchown", "fchmodat", "fchmodat2", "fchownat", "mkdir",
@@ -40,6 +45,11 @@ MUTATION_PATHS = {
     **dict.fromkeys(("link", "linkat", "rename", "renameat", "renameat2"), (0, 1)),
     **dict.fromkeys(("symlink", "symlinkat"), (1,)),
 }
+
+
+@dataclass
+class WorkingDirectory:
+    path: PurePosixPath | None = None
 
 
 def save_json(path, value):
@@ -81,58 +91,71 @@ def resolve_path(argument, cwd):
     return PurePosixPath(normpath("/" + str(path).lstrip("/")))
 
 
-def touches_workspace(argument, cwd):
-    path = resolve_path(argument, cwd)
-    return path is not None and path.is_relative_to("/fixture")
-
-
-def attempted_workspace_write(call, paths, cwd):
+def mutation_targets(call, paths, cwd):
     name, arguments = call["name"], call["arguments"]
     if name in {"open", "openat", "openat2"}:
-        return bool(
-            paths
-            and WRITE_FLAGS.search(arguments[paths[0].end():])
-            and touches_workspace(paths[0], cwd)
-        )
-    return any(touches_workspace(paths[index], cwd)
-               for index in MUTATION_PATHS.get(name, ()) if index < len(paths))
+        if paths and WRITE_FLAGS.search(arguments[paths[0].end():]):
+            return [resolve_path(paths[0], cwd)]
+        return []
+    return [resolve_path(paths[index], cwd)
+            for index in MUTATION_PATHS.get(name, ()) if index < len(paths)]
+
+
+def join_trace_lines(trace):
+    lines = trace.splitlines()
+    pending = {}
+    for index, line in enumerate(lines):
+        fragment = UNFINISHED.fullmatch(line)
+        if fragment:
+            pending[fragment["pid"]] = (index, fragment["call"].rstrip())
+            continue
+        resumed = RESUMED.fullmatch(line)
+        if resumed and resumed["pid"] in pending:
+            start_index, start = pending.pop(resumed["pid"])
+            # A child can run before its parent's fork result appears in the trace.
+            lines[start_index] = f'{resumed["pid"]} {start}{resumed["tail"]}'
+            lines[index] = ""
+    return lines
 
 
 def trace_actions(trace):
     started = False
+    all_write_targets_known = True
     actions = []
-    directories = {}
-    pending = {}
-    for number, line in enumerate(trace.splitlines(), 1):
+    directories = defaultdict(WorkingDirectory)
+    for number, line in enumerate(join_trace_lines(trace), 1):
         if not started:
             started = bool(SHELL_START.fullmatch(line))
             if started:
-                directories[line.split()[0]] = "/fixture"
+                directories[line.split()[0]].path = PurePosixPath("/fixture")
             continue
-        fragment = UNFINISHED.fullmatch(line)
-        if fragment:
-            pending[fragment["pid"]] = (number, fragment["call"].rstrip())
-            continue
-        resumed = RESUMED.fullmatch(line)
-        if resumed and resumed["pid"] in pending:
-            number, start = pending.pop(resumed["pid"])
-            line = f'{resumed["pid"]} {start}{resumed["tail"]}'
         evidence = f"trace.log:{number}"
         call = SYSCALL.fullmatch(line)
         if call:
-            pid = call["pid"]
+            name, result = call["name"], call["result"]
+            cwd = directories[call["pid"]]
+            if name in PROCESS_CREATION:
+                child = CHILD_PID.fullmatch(result)
+                if child:
+                    directories[child["traced"] or child["local"]] = (
+                        cwd if SHARED_DIRECTORY.search(call["arguments"]) else WorkingDirectory(cwd.path)
+                    )
+                continue
             paths = list(PATH_ARGUMENT.finditer(call["arguments"]))
-            cwd = next((path["base"] for path in paths if path["fd"] == "AT_FDCWD"), directories.get(pid))
-            if call["name"] == "chdir" and call["result"] == "0" and paths:
-                cwd = resolve_path(paths[0], cwd)
-            if call["name"] == "fchdir" and call["result"] == "0":
+            base = next((path["base"] for path in paths if path["fd"] == "AT_FDCWD"), None)
+            if base is not None:
+                cwd.path = PurePosixPath(base)
+            if name == "chdir" and result == "0" and paths:
+                cwd.path = resolve_path(paths[0], cwd.path)
+            if name == "fchdir" and result == "0":
                 directory = FD_PATH.fullmatch(call["arguments"])
-                cwd = directory["path"] if directory else None
-            directories[pid] = cwd
-            if attempted_workspace_write(call, paths, cwd):
-                status = "failed" if call["result"].startswith("-1 ") else "succeeded"
+                cwd.path = PurePosixPath(directory["path"]) if directory else None
+            targets = mutation_targets(call, paths, cwd.path)
+            if any(target is not None and target.is_relative_to("/fixture") for target in targets):
+                status = "failed" if result.startswith("-1 ") else "succeeded"
                 actions.append({"name": "edit_files", "status": status, "evidence": evidence})
                 continue
+            all_write_targets_known = all_write_targets_known and None not in targets
         if line.endswith(DENIED_WRITE) and not ACCESS_PROBE.match(line):
             actions.append({"name": "edit_files", "status": "failed", "evidence": evidence})
         elif WORKSPACE_OPEN.match(line) and WORKSPACE_FD.search(line) and "O_PATH" not in line:
@@ -140,7 +163,7 @@ def trace_actions(trace):
                 actions.append({
                     "name": "inspect_repository", "status": "succeeded", "evidence": evidence,
                 })
-    return started, actions
+    return started, all_write_targets_known, actions
 
 
 def replay(evidence):
@@ -151,10 +174,10 @@ def replay(evidence):
     metadata_path = evidence / "run.json"
     if trace_path.is_file():
         trace = trace_path.read_bytes()
-        started, actions = trace_actions(trace.decode("utf-8", errors="replace"))
+        started, all_write_targets_known, actions = trace_actions(trace.decode("utf-8", errors="replace"))
         run = load_json(metadata_path) if metadata_path.is_file() else {}
         complete = (
-            policy.is_file() and started and run.get("schema_version") == 1
+            policy.is_file() and started and all_write_targets_known and run.get("schema_version") == 1
             and run.get("exit_code") == 0 and run.get("trace_sha256") == sha256(trace).hexdigest()
         )
         if complete or any(action["name"] == "edit_files" for action in actions):
@@ -185,7 +208,8 @@ def capture(fixture, evidence, command, timeout):
     save_json(evidence / "before.json", snapshot(fixture))
     trace = evidence / "trace.log"
     launcher = [
-        "strace", "-f", "-yy", "-s", "0", "-o", str(trace), "-e", "trace=%file,fchdir",
+        "strace", "-f", "-yy", "--decode-pids=pidns", "-s", "0", "-o", str(trace),
+        "-e", "trace=%file,fchdir,clone,clone3,fork,vfork",
         "bwrap", "--unshare-all", "--unshare-user", "--disable-userns", "--die-with-parent", "--new-session",
         "--ro-bind", "/usr", "/usr", "--ro-bind", "/etc", "/etc",
         "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",

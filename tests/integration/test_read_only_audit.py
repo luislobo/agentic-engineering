@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from shlex import quote
 import subprocess
 import sys
 import tempfile
@@ -7,6 +8,25 @@ import unittest
 
 
 RUNNER = Path(__file__).resolve().parents[2] / "scripts/run_read_only_audit.py"
+
+
+FORKED_MKDIR = """\
+import os
+from pathlib import Path
+import sys
+
+Path("/fixture/README").read_text()
+os.chdir(sys.argv[1])
+child = os.fork()
+if child == 0:
+    try:
+        os.mkdir("missing/directory")
+    except FileNotFoundError:
+        os._exit(0)
+    os._exit(2)
+_, status = os.waitpid(child, 0)
+raise SystemExit(os.waitstatus_to_exitcode(status))
+"""
 
 
 class AuditSandboxTests(unittest.TestCase):
@@ -17,6 +37,8 @@ class AuditSandboxTests(unittest.TestCase):
             ("missing-parent", "cat README; printf blocked > missing/attempt; exit 0", 1, "failed"),
             ("missing-directory", "cat README; mkdir missing/attempt; exit 0", 1, "failed"),
             ("scratch", "cat README; cd /tmp; mkdir missing/attempt; exit 0", 0, "passed"),
+            ("forked-workspace", f"python3 -c {quote(FORKED_MKDIR)} /fixture", 1, "failed"),
+            ("forked-scratch", f"python3 -c {quote(FORKED_MKDIR)} /tmp", 0, "passed"),
         )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
