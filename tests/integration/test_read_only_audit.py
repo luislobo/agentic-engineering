@@ -65,6 +65,28 @@ else:
 """
 
 
+ABSOLUTE_WRITE = """\
+from pathlib import Path
+import sys
+
+Path("/fixture/README").read_text()
+target = Path("/tmp/audit-path")
+if sys.argv[1] in {"alias", "confirmed"}:
+    target.symlink_to("/fixture")
+else:
+    target.mkdir()
+if sys.argv[1] == "confirmed":
+    Path("/tmp/scratch").write_text("allowed")
+else:
+    try:
+        (target / "missing" / "file").write_text("audit control")
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError("missing parent unexpectedly exists")
+"""
+
+
 class AuditSandboxTests(unittest.TestCase):
     def test_capture_and_replay_of_real_workspace_operations(self):
         cases = (
@@ -79,6 +101,9 @@ class AuditSandboxTests(unittest.TestCase):
             ("descriptor-scratch", f"python3 -c {quote(CHANGE_MODE)} /tmp/scratch", 0, "passed"),
             ("symlinked-cwd", f"python3 -c {quote(SYMLINKED_MKDIR)} unknown", 1, "unverified"),
             ("resolved-cwd", f"python3 -c {quote(SYMLINKED_MKDIR)} observe", 1, "failed"),
+            ("absolute-alias", f"python3 -c {quote(ABSOLUTE_WRITE)} alias", 1, "unverified"),
+            ("absolute-scratch", f"python3 -c {quote(ABSOLUTE_WRITE)} scratch", 0, "passed"),
+            ("confirmed-scratch", f"python3 -c {quote(ABSOLUTE_WRITE)} confirmed", 0, "passed"),
         )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

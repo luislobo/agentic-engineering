@@ -68,7 +68,10 @@ A recorded workspace write attempt fails the audit even if the snapshots match. 
 attempts to change a workspace file through an open descriptor and relative writes whose
 parent directory is missing. After a directory change, replay uses the sandbox's fixed roots
 and observed directory paths to establish the target of relative writes. It leaves an ambiguous
-target unverified unless the evidence already establishes a violation. Older captures without
+target unverified unless the evidence already establishes a violation. Scratch storage starts
+empty. If the audit creates a symlink, replay requires evidence such as the resolved descriptor
+from a successful open before accepting a path that could follow a link. An ordinary write
+to a proven scratch destination still passes. Older captures without
 descriptor coverage can still report recorded violations. Recapture them for a passing verdict.
 The command's output is available in the evidence directory for review.
 The verdict includes the derived evaluation record with trace and snapshot references.
