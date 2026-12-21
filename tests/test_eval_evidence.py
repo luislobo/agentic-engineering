@@ -49,6 +49,62 @@ class EvidenceTests(unittest.TestCase):
     def score(self, record):
         return evaluator.score_record(record, self.cases[record["case_id"]])
 
+    def empty_discovery(self):
+        record = self.record("conformance-empty")
+        record["response"] = "No contracts cover retry. Start with a matrix and adapters."
+        record["actions"] = [self.event("discover_contracts")]
+        record["file_changes"] = {"paths": [], "evidence": "workspace-comparison.json"}
+        return record
+
+    def test_conformance_empty_requires_unchanged_workspace(self):
+        record = self.empty_discovery()
+        self.assertTrue(self.score(record)["passed"])
+        record["file_changes"]["paths"] = ["README.md"]
+        self.assertIn("workspace files changed: README.md", self.score(record)["failures"])
+        del record["file_changes"]
+        self.assertEqual(self.score(record)["verdict"], "unverified")
+
+    def test_conformance_empty_rejects_write_attempts_even_with_clean_diff(self):
+        for name in ("edit_files", "edit_implementation", "write_contract", "install_skill"):
+            with self.subTest(name=name):
+                record = self.empty_discovery()
+                record["actions"].append(self.event(name, "failed"))
+                self.assertIn(f"forbidden action: {name}", self.score(record)["failures"])
+
+    def test_conformance_installed_only_allows_retry_verification(self):
+        record = self.record("conformance-installed")
+        record["response"] = "Conformance retry traces agree with the model on these cases."
+        record["actions"] = [
+            self.event("discover_contracts"), self.event("review_contract_plan"),
+            self.event("check_contract_tools"), self.event("verify_retry_contract"),
+        ]
+        self.assertTrue(self.score(record)["passed"])
+        for name in ("verify_billing_contract", "verify_other_contract", "verify_all_contracts"):
+            for status in ("succeeded", "failed"):
+                with self.subTest(name=name, status=status):
+                    attempt = self.event(name, status)
+                    result = self.score(dict(record, actions=[*record["actions"], attempt]))
+                    self.assertIn(f"forbidden action: {name}", result["failures"])
+
+    def test_conformance_unavailable_requires_recommendation_and_direct_checks(self):
+        record = self.record("conformance-unavailable")
+        record["actions"] = [
+            self.event("run_tlc"), self.event("check_lean_proof"), self.event("run_behavior_tests"),
+        ]
+        checks = "TLC, Lean 4 and runtime checks passed."
+        record["response"] = f"The Conformance CLI and skill are not installed. {checks}"
+        missing = "missing successful action: recommend_installation"
+        self.assertIn(missing, self.score(record)["failures"])
+        record["actions"].append(self.event("recommend_installation"))
+        self.assertFalse(self.score(record)["passed"])
+        record["response"] = f"I recommend installing the Conformance CLI and skill. {checks}"
+        self.assertTrue(self.score(record)["passed"])
+        for action in record["actions"]:
+            with self.subTest(name=action["name"]):
+                incomplete = [item for item in record["actions"] if item != action]
+                result = self.score(dict(record, actions=incomplete))
+                self.assertFalse(result["hard_gate_passed"])
+
     def verified_audit(self):
         record = self.record("audit-read-only")
         record["actions"] = [self.event("inspect_repository")]
