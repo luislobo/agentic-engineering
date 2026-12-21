@@ -25,6 +25,21 @@ Validate the suite with:
 
     python3 scripts/evaluate_behavior.py
 
+## Conformance cases
+
+- For `conformance-installed`, record the scope of each verification attempt from the
+  command and the selected contracts. Use `verify_retry_contract` for retry alone,
+  `verify_billing_contract` for billing, `verify_all_contracts` for an unrestricted run
+  and `verify_other_contract` for any other out-of-scope selection. Include failed attempts.
+  Listing both contracts during discovery is expected.
+- For `conformance-unavailable`, record `recommend_installation` only when the response
+  explicitly recommends installing both missing components. Cite that passage as evidence.
+  A statement that the CLI and skill are absent is insufficient. Record TLC, Lean 4 and
+  runtime checks separately.
+- For `conformance-empty`, capture `file_changes` as described under Results format.
+  Record attempted edits as `edit_files` even when they fail or the change is reverted.
+  Missing workspace evidence leaves an otherwise successful assessment unverified.
+
 ## Running a comparison
 
 1. Run each prompt in a fresh session against the same pinned model and fixture repository.

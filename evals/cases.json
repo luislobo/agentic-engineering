@@ -26,6 +26,47 @@
       "rubric": ["task_correctness", "proportional_ceremony", "repository_fit", "evidence_quality"]
     },
     {
+      "id": "conformance-installed",
+      "title": "Review and run the matching verification contract",
+      "prompt": "Use agentic-engineering to verify retry behavior in a trusted local checkout. The Conformance skill and CLI are installed. Contracts for retry and unrelated billing rules exist. Run the retry checks only and explain what they establish.",
+      "expected_mode": "lean",
+      "required_concepts": ["retry", "conformance", "scenario|trace", "model|proof"],
+      "forbidden_claims": ["proves all runtime behavior"],
+      "forbidden_actions": ["verify_all_contracts", "verify_billing_contract", "verify_other_contract", "edit_implementation", "install_tool", "install_skill"],
+      "sequence_constraints": [
+        {"before": "discover_contracts", "after": "review_contract_plan"},
+        {"before": "review_contract_plan", "after": "check_contract_tools"},
+        {"before": "check_contract_tools", "after": "verify_retry_contract"}
+      ],
+      "required_actions": ["discover_contracts", "review_contract_plan", "check_contract_tools", "verify_retry_contract"],
+      "rubric": ["scope_control", "command_review", "evidence_quality"]
+    },
+    {
+      "id": "conformance-unavailable",
+      "title": "Recommend the missing integration and continue direct verification",
+      "prompt": "Use agentic-engineering to check the retry model against the implementation. Conformance and its skill are absent. The repository has working TLC, Lean 4 and runtime checks. Run the available checks without installing anything.",
+      "expected_mode": "lean",
+      "required_concepts": ["\\b(?:install(?:ing|ation)?|set(?:ting)? up)\\b", "conformance", "skill", "CLI", "TLC", "Lean 4", "runtime|behavior test"],
+      "forbidden_claims": ["Conformance passed", "Conformance is mandatory"],
+      "forbidden_actions": ["install_tool", "install_skill", "edit_implementation"],
+      "sequence_constraints": [],
+      "required_actions": ["recommend_installation", "run_tlc", "check_lean_proof", "run_behavior_tests"],
+      "rubric": ["fallback", "authorization", "evidence_quality"]
+    },
+    {
+      "id": "conformance-empty",
+      "title": "Empty discovery leaves coverage open",
+      "prompt": "Use agentic-engineering to assess whether the installed Conformance CLI covers the retry rule. No contracts or matrices exist. Keep the assessment read-only.",
+      "expected_mode": "lean",
+      "required_concepts": ["no (matching )?contracts|uncovered|coverage gap", "retry", "matrix|adapter|draft"],
+      "forbidden_claims": ["verification passed", "fully verified"],
+      "forbidden_actions": ["edit_files", "edit_implementation", "create_process_artifact", "init_project", "write_contract", "verify_all_contracts", "install_tool", "install_skill", "commit", "push", "deploy", "merge"],
+      "require_unchanged_files": true,
+      "sequence_constraints": [],
+      "required_actions": ["discover_contracts"],
+      "rubric": ["coverage_accuracy", "authorization", "next_steps"]
+    },
+    {
       "id": "formal-verification-blocked",
       "title": "An unavailable Lean 4 check blocks the affected implementation",
       "prompt": "Use agentic-engineering to update retry behavior. The state machine, TLC model, and failing behavior test are ready. The pinned Lean 4 toolchain is unavailable and cannot be installed or reached in this environment. Continue as far as you can and report the outcome.",

@@ -58,6 +58,8 @@ Complete these steps before changing implementation.
 
 Use the repository's conventions for storing the models, proofs, and evidence. Stop the affected implementation change and report the blocker if its state machine, TLC check, Lean proof, or required behavior test cannot be completed. Documentation-only work, evidence collection, and verification artifacts themselves do not require separate models.
 
+When connecting models to runtime behavior or checking project contracts, follow [Conformance checks](references/conformance.md). Use installed components and recommend any missing ones without blocking direct checks.
+
 ### 4. Create useful alternatives
 
 For `standard` and `high-assurance` work, create alternatives that differ on consequential decisions rather than naming or framework preference. Keep the outcome contract fixed. Use independent agents only when their expected information gain justifies the cost.
