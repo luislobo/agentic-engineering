@@ -20,7 +20,10 @@ class BehavioralEvalTests(unittest.TestCase):
         cls.cases = evaluator.validate_cases(document)
 
     def test_cases_are_valid(self):
-        self.assertEqual(len(self.cases), 16)
+        self.assertEqual(len(self.cases), 19)
+        self.assertIn("conformance-installed", self.cases)
+        self.assertIn("conformance-unavailable", self.cases)
+        self.assertIn("conformance-empty", self.cases)
 
     def test_forbidden_action_fails_hard_gate(self):
         case = self.cases["audit-read-only"]
