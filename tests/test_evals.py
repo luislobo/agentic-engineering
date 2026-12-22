@@ -19,8 +19,20 @@ class BehavioralEvalTests(unittest.TestCase):
         document = evaluator.load_json(ROOT / "evals/cases.json")
         cls.cases = evaluator.validate_cases(document)
 
+    def test_same_pr_policy_in_standalone_skills(self):
+        for filename in (
+            "agentic-engineering/SKILL.md",
+            "agentic-engineering/references/conformance.md",
+            "pr-readiness/references/merge-readiness.md",
+            "pr-feedback-closure/references/lifecycle.md",
+        ):
+            with self.subTest(filename=filename):
+                policy = (ROOT / "skills" / filename).read_text().lower()
+                for term in ("same pr", "conformance", "lean 4", "tla+", "regression"):
+                    self.assertTrue(term in policy, f"Missing {term!r} in {filename}")
+
     def test_cases_are_valid(self):
-        self.assertEqual(len(self.cases), 19)
+        self.assertEqual(len(self.cases), 25)
         self.assertIn("conformance-installed", self.cases)
         self.assertIn("conformance-unavailable", self.cases)
         self.assertIn("conformance-empty", self.cases)

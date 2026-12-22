@@ -13,6 +13,7 @@ Work vertically from outcomes through behavior, architecture, code, validation, 
 2. **Outcome:** Do not recommend a keeper architecture until success measures, non-goals, load-bearing guarantees, constraints, and unresolved owner decisions are explicit enough to reject at least one plausible design.
 3. **Evidence:** Do not claim completion, safety, performance, reliability, or readiness beyond the evidence produced. Use **Unknown** when access or coverage is insufficient.
 4. **Formal verification.** Every implementation change under this skill requires a state machine, a TLA+ model checked with TLC, and a property checked in Lean 4. Scale their scope to the changed behavior in every risk mode.
+5. **Same PR.** Include applicable Conformance contracts, matrices, cases, adapters, regression tests, TLA+ specifications and Lean 4 proofs with the behavior they verify in the same PR. Justify reuse and rerun on the final head. Missing or stale required coverage blocks completion. Deferral requires explicit owner approval.
 
 Preserve repository instructions and unrelated user changes. Surface consequential decisions; make reversible local choices without ceremony. Never silently strengthen or weaken a requirement.
 
@@ -58,7 +59,7 @@ Complete these steps before changing implementation.
 
 Use the repository's conventions for storing the models, proofs, and evidence. Stop the affected implementation change and report the blocker if its state machine, TLC check, Lean proof, or required behavior test cannot be completed. Documentation-only work, evidence collection, and verification artifacts themselves do not require separate models.
 
-When connecting models to runtime behavior or checking project contracts, follow [Conformance checks](references/conformance.md). Use installed components and recommend any missing ones without blocking direct checks.
+For implementation changes and project contract assessments, follow [Conformance checks](references/conformance.md). Use installed components and recommend any missing ones without blocking direct checks.
 
 ### 4. Create useful alternatives
 
@@ -96,7 +97,7 @@ Before calling work complete, confirm:
 - consequential choices have evidence or an explicit rationale;
 - the keeper matches the matured behavior rather than a favored prototype;
 - relevant validation passed and unsupported claims are absent;
-- the final implementation matches the state machine, and the TLC, Lean 4, and mapped behavior test results are recorded.
+- the final implementation matches the state machine, and the PR records current TLC, Lean 4, applicable Conformance and mapped test results, including after review fixes.
 - rollout, rollback, observability, and ownership match the selected risk mode;
 - no mutation exceeded current authorization.
 

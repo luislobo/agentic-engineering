@@ -37,7 +37,7 @@ Review the assumptions alongside the artifacts. If the code records the receipt 
 
 ## How to use the gate in code review
 
-Under the `agentic-engineering` skill, every implementation change needs a state machine for the affected behavior, a bounded TLC check, a checked Lean 4 property, and mapped behavior tests. Scope the artifacts to the change. A refactor can reuse existing evidence when it covers the affected boundary. Ordinary coding work defaults to `reliable-ai-coding`. [Agentic Engineering workflow](../skills/agentic-engineering/SKILL.md#3-specify-behavior-before-structure) · [Skill selection](SKILL_RECIPES.md)
+Under the `agentic-engineering` skill, every implementation change needs a state machine for the affected behavior, a bounded TLC check, a checked Lean 4 property, and mapped behavior tests. Scope the artifacts to the change. A refactor can reuse existing verification sources when they cover the affected boundary. Ordinary coding work defaults to `reliable-ai-coding`. [Agentic Engineering workflow](../skills/agentic-engineering/SKILL.md#3-specify-behavior-before-structure) · [Skill selection](SKILL_RECIPES.md)
 
 Agree on the invariant and assumptions with the person accountable for the change. An agent can write the first draft, run the tools, and turn the counterexample into a test. Review whether the model admits the failures you care about and whether the theorem states the intended promise. A **negative control** deliberately breaks a consequential rule and must fail for the expected reason. For a bug fix, make the behavior test fail on the unchanged implementation too.
 
@@ -46,6 +46,15 @@ Before handoff, compare the final implementation with the state machine and reru
 The cost is writing and maintaining two formal descriptions and keeping them aligned with the code. State spaces can grow when you add workers and messages. Proofs can change when you revise a rule. Start with the smallest boundary that contains the feared failure. Bring one concrete trace and its regression test to the team so colleagues can judge what the process caught.
 
 AWS engineers reported DynamoDB replication and group-membership bugs that required traces of up to 35 steps. The Cedar team reported four policy validator bugs found while writing proofs and 21 additional bugs found through differential and property-based testing. These are examples of design checks and implementation tests finding different defects. [AWS formal methods paper](https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf) · [Cedar paper](https://arxiv.org/abs/2407.01688)
+
+## What belongs in the same PR
+
+Suppose the retry rule now distinguishes a duplicate request from a second request with a different payload. A check that only repeats the original payload cannot establish the new rule.
+
+- **Before the fix**, add the failing regression and define the expected outcome for both requests. Include the affected Conformance contract, matrix, cases, adapters and checker sources with the code. Update the state machine, TLA+ specification and Lean 4 proof where the transition or invariant changes.
+- **For reuse**, identify the rule, cases and assumptions that still hold. For example, a change to logging might leave both the retry key and the state transitions unchanged. Explain that in the PR and rerun the checks. The [Conformance guide](../skills/agentic-engineering/references/conformance.md) covers manual inspection and Git-based selection.
+- **Before handoff**, inspect the whole diff and rerun the affected checks on the final revision, including after a review fix. Link results to the commit and keep generated output in CI artifacts.
+- **At review**, known missing or stale required coverage blocks readiness even with green unrelated checks. If you cannot inspect the evidence and know of no blocker, report Unknown. Only an explicit owner decision can defer coverage within repository policy. Document the scope, rationale, risk and follow-up. Required CI still applies.
 
 ## Run the retry example
 

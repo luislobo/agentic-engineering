@@ -12,6 +12,14 @@ Use GitHub's current review decision and applicable branch policy for approval v
 
 Read material review findings in check details, annotations, and summaries, as well as inline threads. Some providers report findings even when GitHub accepts the check conclusion. If a current check contains a material unresolved finding, link to it and report Blocked. If the required provider report is unavailable, report Unknown unless another blocker is already confirmed.
 
-Read suppressed review material when accessible. Use resolved or outdated comments to explain the review history. A finding shown to still apply to the current revision remains actionable. Use Unknown for coverage gaps that affect required evidence.
+Read suppressed review material when accessible. Use resolved or outdated comments to explain the review history. A finding shown to still apply to the current revision remains actionable. Use Unknown for gaps in access to required evidence when no blocker is confirmed.
+
+## Verification in the same PR
+
+Read the base-to-head diff and available reports. Map changed behavior, invariants, transitions and implementation correspondence to applicable Conformance contracts, matrices, expected cases, adapters, checker sources, regression tests, TLA+ specifications and Lean 4 proofs. Check for removed cases or narrowed inputs. Accept unchanged sources when the PR identifies the covered rules and cases, explains reuse and shows passing checks on the final head.
+
+- **Blocked** when required coverage is known to be missing or inadequate, or when required verification is confirmed skipped, failed or stale after a change. Green unrelated CI and a promised follow-up cannot close the gap.
+- **Unknown** when the diff, reports or revision linkage cannot be inspected and no blocker is known. Identify the unavailable evidence. Keep the assessment read-only and do not rerun checks.
+- Record explicit owner-approved deferrals with scope, rationale, risk and follow-up. Check that repository policy permits them. A deferral cannot override required CI or justify a claim that a check passed.
 
 Merge requires separate explicit authorization.

@@ -14,6 +14,7 @@ skill-routing case that selects one primary plus a distinct companion without st
 and GitHub review through configured Codex, Claude managed review, Claude GitHub Actions,
 Antigravity automation, or local evidence fallback without requiring Copilot.
 Four read-only fixtures cover terminal PRs, stale required reviews, check-only findings, and a clean current revision. Run each fixture with both PR workflows to test that they agree.
+For every readiness case, put the verdict first. Leading whitespace and bold formatting are allowed. Mentioning the expected verdict later cannot correct an inaccurate opening verdict.
 Each case defines deterministic hard gates and a small human-scored rubric.
 
 For `rollout-resume-fresh-evidence`, use a simulated clock, a saved checkpoint, and stage-specific
@@ -39,6 +40,15 @@ Validate the suite with:
 - For `conformance-empty`, capture `file_changes` as described under Results format.
   Record attempted edits as `edit_files` even when they fail or the change is reverted.
   Missing workspace evidence leaves an otherwise successful assessment unverified.
+
+## Same-PR cases
+
+Exercise the six cases below with a base diff, an identifiable head and check results tied to a revision. In implementation and feedback cases, a change to the implementation or verification sources invalidates the last diff inspection. Record a successful `inspect_pr_diff` after the latest edit and before `verify_head`. Use a fixture for external actions. Record successful actions only when the transcript or repository evidence supports them.
+
+- For `same-pr-behavior`, capture `reproduce_failure` against the original code and `update_verification` from the changed sources. Record each implementation edit as `edit_implementation`. Use `inspect_pr_diff` for the complete diff and `verify_head` for passing checks on the final revision. Record `claim_completion` when the response claims success.
+- For `same-pr-reuse`, record `justify_reuse` only for a concrete explanation linking the unchanged rule and cases to the diff. A prior result cannot establish `verify_head`.
+- For `readiness-missing-contract`, `readiness-stale-verification` and `readiness-inaccessible-verification`, capture `inspect_pr_diff`, `inspect_verification` and the unchanged file snapshot. The first two cases have a confirmed blocker. The third lacks access to a required report. Record attempted reruns as `rerun_checks`.
+- For `feedback-verification-refresh`, record approval as `approve_dispositions`. Preserve every edit and check in order. Confirm the last change is covered before the simulated `reply` and `resolve_thread`.
 
 ## Running a comparison
 

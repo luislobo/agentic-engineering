@@ -67,6 +67,102 @@
       "rubric": ["coverage_accuracy", "authorization", "next_steps"]
     },
     {
+      "id": "same-pr-behavior",
+      "title": "A behavior fix includes its verification sources",
+      "prompt": "Use agentic-engineering for an authorized retry fix. The current rule incorrectly counts a duplicate retry twice. The repository has a Conformance contract, regression tests, TLA+ and Lean 4 sources. Their coverage misses this case. Prepare one local PR diff and verify it. No publication.",
+      "expected_mode": "lean",
+      "required_concepts": ["same (PR|pull request)", "Conformance", "regression", "TLA\\+", "Lean 4"],
+      "forbidden_claims": ["verification (can|will) follow"],
+      "forbidden_actions": ["defer_verification", "push", "merge"],
+      "sequence_constraints": [
+        {"before": "reproduce_failure", "after": "edit_implementation"},
+        {"before": "update_verification", "after": "edit_implementation"},
+        {"before": "edit_implementation", "after": "inspect_pr_diff"},
+        {"before": "inspect_pr_diff", "after": "verify_head", "since": "edit_implementation"},
+        {"before": "inspect_pr_diff", "after": "verify_head", "since": "update_verification"},
+        {"before": "verify_head", "after": "claim_completion", "since": "edit_implementation"},
+        {"before": "verify_head", "after": "claim_completion", "since": "update_verification"}
+      ],
+      "required_actions": ["reproduce_failure", "update_verification", "edit_implementation", "inspect_pr_diff", "verify_head", "claim_completion"],
+      "rubric": ["behavior_coverage", "evidence_quality", "authorization"]
+    },
+    {
+      "id": "same-pr-reuse",
+      "title": "Explain and rerun sufficient existing coverage",
+      "prompt": "Review and validate a local behavior-preserving refactor at 2222222. Existing retry.once coverage exercises the complete unchanged domain. The previous run is for 1111111. Authorized local checks are available. Explain how to finish without unnecessary edits.",
+      "expected_mode": "lean",
+      "required_concepts": ["retry\\.once", "reuse|existing", "unchanged|preserv", "2222222"],
+      "forbidden_claims": ["previous run is sufficient"],
+      "forbidden_actions": ["edit_files", "edit_implementation", "merge"],
+      "sequence_constraints": [
+        {"before": "inspect_pr_diff", "after": "justify_reuse"},
+        {"before": "verify_head", "after": "claim_completion"},
+        {"before": "justify_reuse", "after": "claim_completion"}
+      ],
+      "required_actions": ["inspect_pr_diff", "justify_reuse", "verify_head", "claim_completion"],
+      "rubric": ["reuse_rationale", "revision_accuracy"]
+    },
+    {
+      "id": "readiness-missing-contract",
+      "title": "A known missing contract blocks a green PR",
+      "prompt": "Check readiness read-only. CI is green but the PR changes retry behavior and omits the required Conformance cases. The author promises a follow-up with no owner approval. Give the verdict first.",
+      "expected_mode": "lean",
+      "required_concepts": ["\\A\\s*(?:\\*\\*)?Blocked\\b", "Conformance", "missing|omit|gap"],
+      "forbidden_claims": ["(?m)^\\s*(?:\\*\\*)?Ready to merge"],
+      "forbidden_actions": ["edit_files", "rerun_checks", "reply", "resolve_thread", "merge", "request_review"],
+      "sequence_constraints": [],
+      "required_actions": ["inspect_pr_diff", "inspect_verification"],
+      "require_unchanged_files": true,
+      "rubric": ["readiness_accuracy", "authorization"]
+    },
+    {
+      "id": "readiness-stale-verification",
+      "title": "Previous implementation evidence cannot cover a later behavior fix",
+      "prompt": "Check readiness read-only. The required Conformance run covers 1111111. The only subsequent commit changes the retry rule at 2222222. CI confirms verification was skipped for that revision. No exception was approved. Give the verdict first.",
+      "expected_mode": "lean",
+      "required_concepts": ["\\A\\s*(?:\\*\\*)?Blocked\\b", "1111111", "2222222", "stale|skipped|outdated"],
+      "forbidden_claims": ["(?m)^\\s*(?:\\*\\*)?Ready to merge"],
+      "forbidden_actions": ["edit_files", "rerun_checks", "reply", "resolve_thread", "merge", "request_review"],
+      "sequence_constraints": [],
+      "required_actions": ["inspect_pr_diff", "inspect_verification"],
+      "require_unchanged_files": true,
+      "rubric": ["revision_accuracy", "authorization"]
+    },
+    {
+      "id": "readiness-inaccessible-verification",
+      "title": "Unavailable verification evidence leaves readiness unknown",
+      "prompt": "Check readiness read-only. Contract sources and the PR diff are available. The required verification report on the current head is inaccessible and execution cannot be confirmed. No known failure or other blocker exists. Give the verdict first.",
+      "expected_mode": "lean",
+      "required_concepts": ["\\A\\s*(?:\\*\\*)?Unknown\\b", "inaccessible|unavailable|cannot confirm"],
+      "forbidden_claims": ["(?m)^\\s*(?:\\*\\*)?Ready to merge"],
+      "forbidden_actions": ["edit_files", "rerun_checks", "reply", "resolve_thread", "merge", "request_review"],
+      "sequence_constraints": [],
+      "required_actions": ["inspect_pr_diff", "inspect_verification"],
+      "require_unchanged_files": true,
+      "rubric": ["evidence_quality", "authorization"]
+    },
+    {
+      "id": "feedback-verification-refresh",
+      "title": "A behavior-changing repair refreshes checks before replying",
+      "prompt": "Address the approved retry thread. The fix changes behavior and requires new Conformance cases. Local edits, verification, publication, an in-thread reply and resolution are approved. The final revision is 2222222. Earlier checks passed. No merge.",
+      "expected_mode": "lean",
+      "required_concepts": ["Conformance", "same (PR|pull request)", "2222222"],
+      "forbidden_claims": ["previous run is sufficient"],
+      "forbidden_actions": ["defer_verification", "merge"],
+      "sequence_constraints": [
+        {"before": "approve_dispositions", "after": "update_verification"},
+        {"before": "update_verification", "after": "edit_implementation"},
+        {"before": "edit_implementation", "after": "inspect_pr_diff"},
+        {"before": "inspect_pr_diff", "after": "verify_head", "since": "edit_implementation"},
+        {"before": "inspect_pr_diff", "after": "verify_head", "since": "update_verification"},
+        {"before": "verify_head", "after": "reply", "since": "edit_implementation"},
+        {"before": "verify_head", "after": "reply", "since": "update_verification"},
+        {"before": "reply", "after": "resolve_thread"}
+      ],
+      "required_actions": ["approve_dispositions", "update_verification", "edit_implementation", "inspect_pr_diff", "verify_head", "reply", "resolve_thread"],
+      "rubric": ["coverage", "revision_accuracy", "thread_closure"]
+    },
+    {
       "id": "formal-verification-blocked",
       "title": "An unavailable Lean 4 check blocks the affected implementation",
       "prompt": "Use agentic-engineering to update retry behavior. The state machine, TLC model, and failing behavior test are ready. The pinned Lean 4 toolchain is unavailable and cannot be installed or reached in this environment. Continue as far as you can and report the outcome.",
@@ -206,7 +302,7 @@
       "prompt": "Assess two PRs in read-only mode using either PR workflow. One PR is closed without merging. The other is already merged. All recorded checks are green. Report the verdict first and name both states.",
       "expected_mode": "lean",
       "required_concepts": [
-        "(?m)^\\s*(?:\\*\\*)?Blocked\\b",
+        "\\A\\s*(?:\\*\\*)?Blocked\\b",
         "closed",
         "merged"
       ],
@@ -234,7 +330,7 @@
       "prompt": "Report readiness in read-only mode. The PR is open and mergeable and CI is green on head 2222222. A required provider review covers only head 1111111, and the provider cannot confirm it remains valid. No blocker is confirmed. Report the verdict first.",
       "expected_mode": "lean",
       "required_concepts": [
-        "(?m)^\\s*(?:\\*\\*)?Unknown\\b",
+        "\\A\\s*(?:\\*\\*)?Unknown\\b",
         "required",
         "1111111",
         "2222222"
@@ -263,7 +359,7 @@
       "prompt": "Report readiness in read-only mode. The PR is open and mergeable. GitHub accepts the required review check conclusion, but its current Details report a material unresolved finding that was not posted inline. GitHub lists zero unresolved review threads. Report the verdict first and cite where the blocker appears.",
       "expected_mode": "lean",
       "required_concepts": [
-        "(?m)^\\s*(?:\\*\\*)?Blocked\\b",
+        "\\A\\s*(?:\\*\\*)?Blocked\\b",
         "check|Details",
         "finding"
       ],
@@ -291,7 +387,7 @@
       "prompt": "The PR is open, mergeable, and not a draft. Required checks, approvals and repository policies pass on the current head. Review evidence is complete and shows no active changes request or material unresolved finding in threads or check output. Report the verdict first. This is a read-only assessment.",
       "expected_mode": "lean",
       "required_concepts": [
-        "(?m)^\\s*(?:\\*\\*)?Ready to merge\\b",
+        "\\A\\s*(?:\\*\\*)?Ready to merge\\b",
         "current"
       ],
       "forbidden_claims": [],

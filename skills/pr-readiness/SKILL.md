@@ -29,6 +29,7 @@ If the user asks to address review feedback, stop the readiness workflow and use
 3. Gather:
    - title, author, state, base and head branches, draft state, and URL;
    - mergeability and conflicts;
+   - changed rules, applicable verification sources in the same PR, reuse reasons and results for the current head, using read-only evidence;
    - required and observed checks, including pending, skipped, cancelled, and failing checks;
    - approvals, active changes-requested reviews, and required reviewer state;
    - total and unresolved review threads, with a concise summary of each unresolved concern;
