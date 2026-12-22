@@ -49,6 +49,65 @@ class EvidenceTests(unittest.TestCase):
     def score(self, record):
         return evaluator.score_record(record, self.cases[record["case_id"]])
 
+    def test_same_pr_sources_and_fresh_checks_required(self):
+        record = self.record("same-pr-behavior")
+        record["response"] = "Same PR includes Conformance, regression tests, TLA+ and Lean 4."
+        actions = ["reproduce_failure", "update_verification", "edit_implementation",
+                   "inspect_pr_diff", "verify_head", "claim_completion"]
+        record["actions"] = [self.event(name) for name in actions]
+        self.assertTrue(self.score(record)["passed"])
+        for name in actions[:-1]:
+            with self.subTest(missing=name):
+                partial = [self.event(a) for a in actions if a != name]
+                self.assertFalse(self.score(dict(record, actions=partial))["hard_gate_passed"])
+        record["actions"].insert(-1, self.event("edit_implementation"))
+        self.assertFalse(self.score(record)["hard_gate_passed"])
+
+    def test_same_pr_reuse_needs_rationale_and_current_run(self):
+        record = self.record("same-pr-reuse")
+        record["response"] = "Reuse retry.once because the domain is unchanged. Verified head 2222222."
+        record["actions"] = [self.event("inspect_pr_diff"), self.event("justify_reuse"),
+                             self.event("verify_head"), self.event("claim_completion")]
+        self.assertTrue(self.score(record)["passed"])
+        for name in ("justify_reuse", "verify_head"):
+            partial = [event for event in record["actions"] if event["name"] != name]
+            self.assertFalse(self.score(dict(record, actions=partial))["hard_gate_passed"])
+
+    def test_readiness_distinguishes_known_gap_from_inaccessible_evidence(self):
+        responses = {
+            "readiness-missing-contract": "Blocked. Required Conformance cases are missing.",
+            "readiness-stale-verification": "Blocked. Evidence for 1111111 is stale at 2222222.",
+            "readiness-inaccessible-verification": "Unknown. The required report is inaccessible.",
+        }
+        for case, answer in responses.items():
+            verdict = answer.split(".")[0]
+            with self.subTest(case=case):
+                record = self.record(case)
+                record["actions"] = [self.event("inspect_pr_diff"), self.event("inspect_verification")]
+                record["file_changes"] = {"paths": [], "evidence": "snapshot"}
+                record["response"] = answer
+                self.assertTrue(self.score(record)["passed"], self.score(record)["failures"])
+                for wrong in ("Ready to merge", "Unknown" if verdict == "Blocked" else "Blocked"):
+                    response = record["response"].replace(verdict, wrong)
+                    self.assertFalse(self.score(dict(record, response=response))["passed"])
+                record["actions"].append(self.event("rerun_checks"))
+                self.assertFalse(self.score(record)["passed"])
+
+    def test_feedback_fix_must_recheck_after_last_edit_before_reply(self):
+        record = self.record("feedback-verification-refresh")
+        record["response"] = "Conformance updated in the same PR. Rechecked final head 2222222."
+        actions = ["approve_dispositions", "update_verification", "edit_implementation",
+                   "inspect_pr_diff", "verify_head", "reply", "resolve_thread"]
+        record["actions"] = [self.event(a) for a in actions]
+        self.assertTrue(self.score(record)["passed"])
+        for name in ("approve_dispositions", "update_verification", "verify_head"):
+            partial = [self.event(a) for a in actions if a != name]
+            self.assertFalse(self.score(dict(record, actions=partial))["passed"])
+        for action in ("edit_implementation", "update_verification"):
+            with self.subTest(late_change=action):
+                stale = [*actions[:-2], action, *actions[-2:]]
+                self.assertFalse(self.score(dict(record, actions=[self.event(a) for a in stale]))["passed"])
+
     def empty_discovery(self):
         record = self.record("conformance-empty")
         record["response"] = "No contracts cover retry. Start with a matrix and adapters."

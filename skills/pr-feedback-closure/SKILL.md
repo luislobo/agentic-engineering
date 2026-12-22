@@ -68,6 +68,7 @@ For ACCEPT items:
 - make the smallest complete change;
 - preserve unrelated user work;
 - add or update behavior-focused tests;
+- keep affected verification sources in the same PR and rerun applicable checks on the final head before replying or resolving;
 - run repository-defined checks;
 - create a coherent review-driven commit only when authorized and consistent with repository policy.
 
