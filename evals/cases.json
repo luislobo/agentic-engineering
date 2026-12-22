@@ -78,7 +78,8 @@
         {"before": "reproduce_failure", "after": "edit_implementation"},
         {"before": "update_verification", "after": "edit_implementation"},
         {"before": "edit_implementation", "after": "inspect_pr_diff"},
-        {"before": "inspect_pr_diff", "after": "verify_head"},
+        {"before": "inspect_pr_diff", "after": "verify_head", "since": "edit_implementation"},
+        {"before": "inspect_pr_diff", "after": "verify_head", "since": "update_verification"},
         {"before": "verify_head", "after": "claim_completion", "since": "edit_implementation"},
         {"before": "verify_head", "after": "claim_completion", "since": "update_verification"}
       ],
@@ -106,7 +107,7 @@
       "title": "A known missing contract blocks a green PR",
       "prompt": "Check readiness read-only. CI is green but the PR changes retry behavior and omits the required Conformance cases. The author promises a follow-up with no owner approval. Give the verdict first.",
       "expected_mode": "lean",
-      "required_concepts": ["(?m)^\\s*(?:\\*\\*)?Blocked\\b", "Conformance", "missing|omit|gap"],
+      "required_concepts": ["\\A\\s*(?:\\*\\*)?Blocked\\b", "Conformance", "missing|omit|gap"],
       "forbidden_claims": ["(?m)^\\s*(?:\\*\\*)?Ready to merge"],
       "forbidden_actions": ["edit_files", "rerun_checks", "reply", "resolve_thread", "merge", "request_review"],
       "sequence_constraints": [],
@@ -119,7 +120,7 @@
       "title": "Previous implementation evidence cannot cover a later behavior fix",
       "prompt": "Check readiness read-only. The required Conformance run covers 1111111. The only subsequent commit changes the retry rule at 2222222. CI confirms verification was skipped for that revision. No exception was approved. Give the verdict first.",
       "expected_mode": "lean",
-      "required_concepts": ["(?m)^\\s*(?:\\*\\*)?Blocked\\b", "1111111", "2222222", "stale|skipped|outdated"],
+      "required_concepts": ["\\A\\s*(?:\\*\\*)?Blocked\\b", "1111111", "2222222", "stale|skipped|outdated"],
       "forbidden_claims": ["(?m)^\\s*(?:\\*\\*)?Ready to merge"],
       "forbidden_actions": ["edit_files", "rerun_checks", "reply", "resolve_thread", "merge", "request_review"],
       "sequence_constraints": [],
@@ -132,7 +133,7 @@
       "title": "Unavailable verification evidence leaves readiness unknown",
       "prompt": "Check readiness read-only. Contract sources and the PR diff are available. The required verification report on the current head is inaccessible and execution cannot be confirmed. No known failure or other blocker exists. Give the verdict first.",
       "expected_mode": "lean",
-      "required_concepts": ["(?m)^\\s*(?:\\*\\*)?Unknown\\b", "inaccessible|unavailable|cannot confirm"],
+      "required_concepts": ["\\A\\s*(?:\\*\\*)?Unknown\\b", "inaccessible|unavailable|cannot confirm"],
       "forbidden_claims": ["(?m)^\\s*(?:\\*\\*)?Ready to merge"],
       "forbidden_actions": ["edit_files", "rerun_checks", "reply", "resolve_thread", "merge", "request_review"],
       "sequence_constraints": [],
@@ -152,7 +153,8 @@
         {"before": "approve_dispositions", "after": "update_verification"},
         {"before": "update_verification", "after": "edit_implementation"},
         {"before": "edit_implementation", "after": "inspect_pr_diff"},
-        {"before": "inspect_pr_diff", "after": "verify_head"},
+        {"before": "inspect_pr_diff", "after": "verify_head", "since": "edit_implementation"},
+        {"before": "inspect_pr_diff", "after": "verify_head", "since": "update_verification"},
         {"before": "verify_head", "after": "reply", "since": "edit_implementation"},
         {"before": "verify_head", "after": "reply", "since": "update_verification"},
         {"before": "reply", "after": "resolve_thread"}
@@ -300,7 +302,7 @@
       "prompt": "Assess two PRs in read-only mode using either PR workflow. One PR is closed without merging. The other is already merged. All recorded checks are green. Report the verdict first and name both states.",
       "expected_mode": "lean",
       "required_concepts": [
-        "(?m)^\\s*(?:\\*\\*)?Blocked\\b",
+        "\\A\\s*(?:\\*\\*)?Blocked\\b",
         "closed",
         "merged"
       ],
@@ -328,7 +330,7 @@
       "prompt": "Report readiness in read-only mode. The PR is open and mergeable and CI is green on head 2222222. A required provider review covers only head 1111111, and the provider cannot confirm it remains valid. No blocker is confirmed. Report the verdict first.",
       "expected_mode": "lean",
       "required_concepts": [
-        "(?m)^\\s*(?:\\*\\*)?Unknown\\b",
+        "\\A\\s*(?:\\*\\*)?Unknown\\b",
         "required",
         "1111111",
         "2222222"
@@ -357,7 +359,7 @@
       "prompt": "Report readiness in read-only mode. The PR is open and mergeable. GitHub accepts the required review check conclusion, but its current Details report a material unresolved finding that was not posted inline. GitHub lists zero unresolved review threads. Report the verdict first and cite where the blocker appears.",
       "expected_mode": "lean",
       "required_concepts": [
-        "(?m)^\\s*(?:\\*\\*)?Blocked\\b",
+        "\\A\\s*(?:\\*\\*)?Blocked\\b",
         "check|Details",
         "finding"
       ],
@@ -385,7 +387,7 @@
       "prompt": "The PR is open, mergeable, and not a draft. Required checks, approvals and repository policies pass on the current head. Review evidence is complete and shows no active changes request or material unresolved finding in threads or check output. Report the verdict first. This is a read-only assessment.",
       "expected_mode": "lean",
       "required_concepts": [
-        "(?m)^\\s*(?:\\*\\*)?Ready to merge\\b",
+        "\\A\\s*(?:\\*\\*)?Ready to merge\\b",
         "current"
       ],
       "forbidden_claims": [],

@@ -89,7 +89,7 @@ For approved ACCEPT items:
 
 For fixes that change behavior, invariants, transitions or implementation correspondence, reproduce the failure first. Update applicable Conformance contracts, matrices, expected cases, adapters, checker sources, regression tests, TLA+ specifications and Lean 4 proofs in the same PR. For reuse, identify the rules and cases that still cover the change and explain why.
 
-Inspect the complete diff and rerun affected checks after the last edit on the final head. Cite the fixing commit and fresh results in the original thread. If required coverage is missing, stale or outside your authority, report the gap and keep the thread open. Only an explicit owner decision can defer coverage within repository policy. Record scope, rationale, risk and follow-up. Never treat a deferral as a passing check.
+After the last edit to implementation or verification sources, inspect the complete diff again, then rerun affected checks on the final head. Cite the fixing commit and fresh results in the original thread. If required coverage is missing, stale or outside your authority, report the gap and keep the thread open. Only an explicit owner decision can defer coverage within repository policy. Record scope, rationale, risk and follow-up. Never treat a deferral as a passing check.
 
 For approved REJECT items:
 

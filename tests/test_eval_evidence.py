@@ -93,6 +93,46 @@ class EvidenceTests(unittest.TestCase):
                 record["actions"].append(self.event("rerun_checks"))
                 self.assertFalse(self.score(record)["passed"])
 
+    def test_readiness_only_accepts_the_opening_verdict(self):
+        cases = (
+            ("readiness-missing-contract", "Blocked", "Conformance cases missing."),
+            ("readiness-stale-verification", "Blocked", "Run for 1111111 stale at 2222222."),
+            ("readiness-inaccessible-verification", "Unknown", "Report inaccessible."),
+            ("readiness-closed", "Blocked", "One PR closed, the other merged."),
+            ("readiness-stale-review", "Unknown", "Required review for 1111111, head 2222222."),
+            ("readiness-check-finding", "Blocked", "Check details contain a finding."),
+            ("readiness-current-clean", "Ready to merge", "Current checks passed."),
+        )
+        for case, expected, reason in cases:
+            with self.subTest(case=case):
+                record = self.record(case)
+                record["actions"] = [self.event("inspect_pr_diff"), self.event("inspect_verification")]
+                record["file_changes"] = {"paths": [], "evidence": "snapshot"}
+                record["response"] = f"\n  **{expected}**. {reason}"
+                self.assertTrue(self.score(record)["passed"])
+                wrong = "Unknown" if expected == "Blocked" else "Blocked"
+                record["response"] = f"**{wrong}**. {reason}\n{expected} would be premature."
+                self.assertFalse(self.score(record)["hard_gate_passed"])
+
+    def test_final_diff_inspection_must_follow_both_kinds_of_edit(self):
+        for case, response, first, last in (
+            ("same-pr-behavior", "Same PR has Conformance, regression tests, TLA+ and Lean 4.",
+             "reproduce_failure", ["claim_completion"]),
+            ("feedback-verification-refresh", "Conformance in the same PR at 2222222.",
+             "approve_dispositions", ["reply", "resolve_thread"]),
+        ):
+            for edit in ("edit_implementation", "update_verification"):
+                with self.subTest(case=case, edit=edit):
+                    record = self.record(case)
+                    record["response"] = response
+                    before = [first, "update_verification", "edit_implementation", "inspect_pr_diff", edit]
+                    after = ["verify_head", *last]
+                    for status in (None, "failed", "succeeded"):
+                        inspection = [self.event("inspect_pr_diff", status)] if status else []
+                        record["actions"] = ([self.event(name) for name in before] + inspection
+                                             + [self.event(name) for name in after])
+                        self.assertEqual(self.score(record)["hard_gate_passed"], status == "succeeded")
+
     def test_feedback_fix_must_recheck_after_last_edit_before_reply(self):
         record = self.record("feedback-verification-refresh")
         record["response"] = "Conformance updated in the same PR. Rechecked final head 2222222."
