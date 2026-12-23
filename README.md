@@ -178,6 +178,9 @@ python3 -m unittest discover -s tests -v
 python3 scripts/evaluate_behavior.py
 ```
 
+[Run the Agentic Engineering Conformance checks](evals/verification/workflow/README.md)
+to replay the scorer and scaffold scenarios, verify the models and exercise deliberate faults.
+
 CI repeats these checks and validates every skill plus the Codex and Claude package contracts. The validator rejects:
 
 - broken or escaping local links;

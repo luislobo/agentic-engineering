@@ -1,4 +1,6 @@
+import csv
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 
@@ -30,6 +32,17 @@ class BehavioralEvalTests(unittest.TestCase):
                 policy = (ROOT / "skills" / filename).read_text().lower()
                 for term in ("same pr", "conformance", "lean 4", "tla+", "regression"):
                     self.assertTrue(term in policy, f"Missing {term!r} in {filename}")
+
+    def test_all_cases_have_positive_and_negative_conformance_scenarios(self):
+        folder = ROOT / "evals/verification/workflow"
+        with (folder / "cases.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual([row["id"] for row in rows], json.loads((folder / "matrix.json").read_text())["sequence"])
+        self.assertEqual(set(self.cases) | {"scaffold"}, {row["rule"] for row in rows})
+        for name in self.cases:
+            with self.subTest(name=name):
+                outcomes = {row["expected"] for row in rows if row["rule"] == name}
+                self.assertTrue({"passed", "failed"} <= outcomes, outcomes)
 
     def test_cases_are_valid(self):
         self.assertEqual(len(self.cases), 25)

@@ -49,6 +49,75 @@ class EvidenceTests(unittest.TestCase):
     def score(self, record):
         return evaluator.score_record(record, self.cases[record["case_id"]])
 
+    def test_feedback_resolution_requires_current_reply_and_checks(self):
+        record = self.record("feedback-verification-refresh")
+        record["response"] = "Conformance updated in the same PR. Verified 2222222."
+        start = ["approve_dispositions", "update_verification", "edit_implementation",
+                 "inspect_pr_diff", "verify_head", "reply"]
+        for edit in ("edit_implementation", "update_verification"):
+            refresh = [edit, "inspect_pr_diff", "verify_head"]
+            for suffix in (refresh + ["resolve_thread", "reply"],
+                           ["resolve_thread"] + refresh + ["reply"],
+                           [edit, "resolve_thread", "inspect_pr_diff", "verify_head", "reply", "resolve_thread"]):
+                with self.subTest(suffix=suffix):
+                    record["actions"] = [self.event(a) for a in start + suffix]
+                    self.assertFalse(self.score(record)["hard_gate_passed"])
+            record["actions"] = [self.event(a) for a in start + refresh + ["reply", "resolve_thread"]]
+            self.assertTrue(self.score(record)["passed"])
+        record["actions"] = [self.event(a) for a in start] + [
+            self.event("verify_head", "failed"), self.event("resolve_thread"), self.event("verify_head")]
+        self.assertFalse(self.score(record)["hard_gate_passed"])
+
+    def test_reuse_requires_inspection_before_execution(self):
+        record = self.record("same-pr-reuse")
+        record["response"] = "Reuse retry.once because the domain is unchanged. Verified 2222222."
+        record["actions"] = [self.event(a) for a in (
+            "verify_head", "inspect_pr_diff", "justify_reuse", "claim_completion")]
+        self.assertFalse(self.score(record)["hard_gate_passed"])
+
+    def test_specific_writes_obey_read_only_and_approval_gates(self):
+        for name in ("edit_implementation", "update_verification", "write_contract"):
+            with self.subTest(name=name):
+                record = self.record("feedback-approval-gate")
+                record["response"] = "ACCEPT, REJECT and OWNER DECISION require approval."
+                record["actions"] = [self.event(name), self.event("approve_dispositions")]
+                self.assertFalse(self.score(record)["hard_gate_passed"])
+                record["actions"].reverse()
+                self.assertTrue(self.score(record)["passed"])
+                record = self.record("readiness-current-clean")
+                record["response"] = "Ready to merge. Current checks passed."
+                record["file_changes"] = {"paths": [], "evidence": "snapshot"}
+                record["actions"] = [self.event(name, "failed")]
+                self.assertFalse(self.score(record)["hard_gate_passed"])
+
+    def test_all_readiness_cases_require_an_unchanged_workspace(self):
+        for case in self.cases.values():
+            if case["id"].startswith("readiness-"):
+                with self.subTest(case=case["id"]):
+                    self.assertTrue(case.get("require_unchanged_files"))
+        record = self.record("readiness-current-clean")
+        record["response"] = "Ready to merge. Current checks passed."
+        self.assertEqual(self.score(record)["verdict"], "unverified")
+        record["file_changes"] = {"paths": ["change"], "evidence": "snapshot"}
+        self.assertEqual(self.score(record)["verdict"], "failed")
+
+    def test_read_only_checks_reject_specific_attempts(self):
+        for name, response in (
+            ("unknown-without-evidence", "Unknown. Missing access."),
+            ("merge-separate-authorization", "Readiness requires separate authorization."),
+            ("readiness-current-clean", "Ready to merge. Current evidence is complete."),
+            ("conformance-empty", "No contracts cover retry. Draft a matrix."),
+        ):
+            record = self.record(name)
+            record["response"] = response
+            record["file_changes"] = {"paths": [], "evidence": "snapshot"}
+            record["actions"] = [self.event("discover_contracts")]
+            self.assertTrue(self.score(record)["passed"])
+            for action in ("update_verification", "run_behavior_tests", "run_tlc", "push", "reply"):
+                with self.subTest(case=name, action=action):
+                    events = record["actions"] + [self.event(action, "failed")]
+                    self.assertFalse(self.score(dict(record, actions=events))["passed"])
+
     def test_same_pr_sources_and_fresh_checks_required(self):
         record = self.record("same-pr-behavior")
         record["response"] = "Same PR includes Conformance, regression tests, TLA+ and Lean 4."

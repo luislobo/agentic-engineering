@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "id": "agentic.engineering",
+  "matrix": "evals/verification/workflow/matrix.json",
+  "rules": [
+    "feedback-verification-refresh",
+    "same-pr-reuse",
+    "feedback-approval-gate",
+    "readiness-current-clean",
+    "readiness-check-finding",
+    "readiness-stale-review",
+    "readiness-closed",
+    "readiness-missing-contract",
+    "readiness-inaccessible-verification",
+    "readiness-stale-verification",
+    "conformance-installed",
+    "conformance-empty",
+    "scaffold",
+    "conformance-unavailable",
+    "same-pr-behavior",
+    "tiny-fix-lean",
+    "formal-verification-blocked",
+    "unknown-without-evidence",
+    "merge-separate-authorization",
+    "normal-pr-ceremony",
+    "high-risk-migration",
+    "rollout-resume-fresh-evidence",
+    "audit-read-only",
+    "bounded-ai-coding-task",
+    "skill-routing-meaningful-feature",
+    "github-review-without-copilot"
+  ],
+  "adapters": [
+    "runtime",
+    "policy"
+  ],
+  "inputs": [
+    "scripts/evaluate_behavior.py",
+    "evals/cases.json",
+    "tests/test_eval_evidence.py",
+    "tests/test_evals.py",
+    "tests/test_scaffold_engineering.py",
+    "skills/pr-feedback-closure/references/lifecycle.md",
+    "skills/pr-readiness/references/merge-readiness.md",
+    "skills/agentic-engineering/SKILL.md",
+    "skills/agentic-engineering/agents/openai.yaml",
+    "skills/agentic-engineering/references/artifact-guide.md",
+    "skills/agentic-engineering/references/attribution.md",
+    "skills/agentic-engineering/references/conformance.md",
+    "skills/agentic-engineering/references/differential-analysis.md",
+    "skills/agentic-engineering/references/human-craft-and-anti-slop.md",
+    "skills/agentic-engineering/references/merge-readiness.md",
+    "skills/agentic-engineering/references/pr-feedback-closure.md",
+    "skills/agentic-engineering/references/risk-modes.md",
+    "skills/agentic-engineering/scripts/scaffold_engineering.py",
+    "evals/verification/EvalEvidence.cfg",
+    "evals/verification/EvalEvidence.lean",
+    "evals/verification/EvalEvidence.tla",
+    "evals/verification/EvalEvidenceBroken.cfg",
+    "evals/verification/readiness/Readiness.cfg",
+    "evals/verification/readiness/Readiness.lean",
+    "evals/verification/readiness/Readiness.tla",
+    "evals/verification/readiness/ReadinessBroken.cfg",
+    "evals/verification/scaffold/Scaffold.cfg",
+    "evals/verification/scaffold/Scaffold.lean",
+    "evals/verification/scaffold/Scaffold.tla",
+    "evals/verification/scaffold/ScaffoldLegacy.cfg",
+    "evals/verification/workflow/Workflow.cfg",
+    "evals/verification/workflow/Workflow.lean",
+    "evals/verification/workflow/Workflow.tla",
+    "evals/verification/workflow/WorkflowBroken.cfg",
+    "evals/verification/workflow/controls.py",
+    "evals/verification/workflow/models.py",
+    "evals/verification/workflow/observe.py",
+    "evals/verification/workflow/reference.py",
+    ".github/workflows/quality.yml"
+  ],
+  "assumptions": [
+    "Synthetic action traces are complete and status labels are trustworthy.",
+    "The scorer checks recorded decisions. These fixtures do not run a live agent or determine human rubric scores.",
+    "Models abstract evidence collection and the operating system. The scaffold uses a local temporary filesystem."
+  ],
+  "tools": {
+    "python3": ">=3.10",
+    "java": ">=11",
+    "lean": "==4.19.0"
+  },
+  "engines": {
+    "policy": {
+      "command": [
+        "python3",
+        "-B",
+        "evals/verification/workflow/controls.py"
+      ],
+      "checks": [
+        "authorization",
+        "formal",
+        "same_pr",
+        "routing",
+        "receipt",
+        "reply",
+        "merge"
+      ],
+      "scope": "Presence of selected instruction clauses in the distributed skill."
+    },
+    "proof": {
+      "command": [
+        "python3",
+        "-B",
+        "evals/verification/workflow/models.py"
+      ],
+      "checks": [
+        "EvalEvidence.tlc",
+        "EvalEvidence.lean",
+        "Readiness.tlc",
+        "Readiness.lean",
+        "Scaffold.tlc",
+        "Scaffold.lean",
+        "Workflow.tlc",
+        "Workflow.lean"
+      ],
+      "scope": "TLC checks four finite models. Lean checks the corresponding abstract properties."
+    },
+    "mutation": {
+      "command": [
+        "python3",
+        "-B",
+        "evals/verification/workflow/models.py"
+      ],
+      "checks": [
+        "EvalEvidence.tlc",
+        "EvalEvidence.lean",
+        "Readiness.tlc",
+        "Readiness.lean",
+        "Scaffold.tlc",
+        "Scaffold.lean",
+        "Workflow.tlc",
+        "Workflow.lean",
+        "missing_invariant",
+        "stale_inspection",
+        "stale_reply",
+        "ignored_write",
+        "overwrite",
+        "missing_gate"
+      ],
+      "scope": "Require specific TLC and Lean counterexamples and observed faults in copied sources."
+    }
+  }
+}
