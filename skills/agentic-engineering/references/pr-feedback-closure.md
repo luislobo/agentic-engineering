@@ -111,7 +111,7 @@ Do not claim “fixed” when the response is only an explanation. Do not start 
 
 ### 5. Resolve only after closure
 
-Resolve a thread only after its approved action or explanation is present and repository policy permits resolution. Use the thread ID, not the comment database ID.
+Resolve a thread only after its approved action or explanation is present and repository policy permits resolution. Use the thread ID for resolution. After a further implementation or verification edit to the fix, inspect the diff, verify the new head and update the reply before resolving. A failed or unavailable recheck leaves the thread open.
 
 Do not resolve an OWNER DECISION item, a failing fix, or a concern awaiting reviewer confirmation merely to reach zero.
 

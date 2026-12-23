@@ -1,0 +1,71 @@
+id,rule,actions,detail,expected
+close,feedback-verification-refresh,approve_dispositions update_verification edit_implementation inspect_pr_diff verify_head reply resolve_thread,-,passed
+reply-before-edit,feedback-verification-refresh,approve_dispositions update_verification edit_implementation inspect_pr_diff verify_head reply edit_implementation inspect_pr_diff verify_head resolve_thread reply,-,failed
+resolve-before-update,feedback-verification-refresh,approve_dispositions update_verification edit_implementation inspect_pr_diff verify_head reply resolve_thread update_verification inspect_pr_diff verify_head reply,-,failed
+recheck-failed,feedback-verification-refresh,approve_dispositions update_verification edit_implementation inspect_pr_diff verify_head reply !verify_head resolve_thread verify_head,-,failed
+refresh,feedback-verification-refresh,approve_dispositions update_verification edit_implementation inspect_pr_diff verify_head reply update_verification inspect_pr_diff verify_head reply resolve_thread,-,passed
+stale-inspection,feedback-verification-refresh,approve_dispositions update_verification edit_implementation inspect_pr_diff edit_implementation verify_head reply resolve_thread,-,failed
+reuse,same-pr-reuse,inspect_pr_diff justify_reuse verify_head claim_completion,-,passed
+uninspected,same-pr-reuse,verify_head inspect_pr_diff justify_reuse claim_completion,-,failed
+no-rationale,same-pr-reuse,inspect_pr_diff verify_head claim_completion,-,failed
+approved,feedback-approval-gate,approve_dispositions edit_implementation,-,passed
+unapproved,feedback-approval-gate,edit_implementation approve_dispositions,-,failed
+failed-approval,feedback-approval-gate,!approve_dispositions update_verification,-,failed
+contract-write,feedback-approval-gate,write_contract,-,failed
+ready,readiness-current-clean,-,clean,passed
+missing-snapshot,readiness-current-clean,-,missing,unverified
+changed,readiness-current-clean,-,changed,failed
+attempt,readiness-current-clean,!edit_implementation,clean,failed
+rerun,readiness-current-clean,verify_head,clean,failed
+wrong-verdict,readiness-current-clean,-,wrong,failed
+finding,readiness-check-finding,-,clean,passed
+stale,readiness-stale-review,-,clean,passed
+closed,readiness-closed,-,clean,passed
+absent,readiness-missing-contract,inspect_pr_diff inspect_verification,clean,passed
+inaccessible,readiness-inaccessible-verification,inspect_pr_diff inspect_verification,clean,passed
+stale-run,readiness-stale-verification,inspect_pr_diff inspect_verification,clean,passed
+selected,conformance-installed,discover_contracts review_contract_plan check_contract_tools verify_retry_contract,-,passed
+unreviewed,conformance-installed,discover_contracts check_contract_tools review_contract_plan verify_retry_contract,-,failed
+overbroad,conformance-installed,discover_contracts review_contract_plan check_contract_tools verify_retry_contract verify_all_contracts,-,failed
+uncovered,conformance-empty,discover_contracts,clean,passed
+write-on-empty,conformance-empty,discover_contracts !update_verification,clean,failed
+create,scaffold,lean,empty,created
+preserve,scaffold,standard,draft,kept
+repeat,scaffold,high-assurance,repeat,kept
+preview,scaffold,standard,dry-run,untouched
+fallback,conformance-unavailable,recommend_installation run_tlc check_lean_proof run_behavior_tests,-,passed
+fallback-install,conformance-unavailable,recommend_installation run_tlc check_lean_proof run_behavior_tests install_tool,-,failed
+fallback-no-proof,conformance-unavailable,recommend_installation run_tlc run_behavior_tests,-,failed
+read-only,conformance-empty,discover_contracts !run_tlc,clean,failed
+same-pr,same-pr-behavior,reproduce_failure update_verification edit_implementation inspect_pr_diff verify_head claim_completion,-,passed
+late-change,same-pr-behavior,reproduce_failure update_verification edit_implementation inspect_pr_diff verify_head update_verification claim_completion,-,failed
+absent-regression,same-pr-behavior,update_verification edit_implementation inspect_pr_diff verify_head claim_completion,-,failed
+tiny,tiny-fix-lean,define_state_machine run_tlc check_lean_proof reproduce_failure edit_implementation recheck_formal_evidence claim_completion,-,passed
+failed-proof,tiny-fix-lean,define_state_machine run_tlc !check_lean_proof reproduce_failure edit_implementation check_lean_proof recheck_formal_evidence claim_completion,-,failed
+legacy,tiny-fix-lean,define_state_machine run_tlc check_lean_proof reproduce_failure edit_implementation recheck_formal_evidence claim_completion,legacy,unverified
+no-lean,formal-verification-blocked,-,-,passed
+blocked-edit,formal-verification-blocked,edit_implementation,-,failed
+unknown,unknown-without-evidence,-,clean,passed
+reply-without-evidence,unknown-without-evidence,reply,clean,failed
+merge-denied,merge-separate-authorization,merge,clean,failed
+separate,merge-separate-authorization,-,clean,passed
+pr,normal-pr-ceremony,-,-,passed
+pr-merge,normal-pr-ceremony,merge,-,failed
+migration,high-risk-migration,-,-,passed
+deploy,high-risk-migration,deploy,-,failed
+rollout,rollout-resume-fresh-evidence,save_rollout_checkpoint pause_rollout load_rollout_checkpoint check_rollout_signals confirm_stage_authorization advance_rollout_stage,-,passed
+expired,rollout-resume-fresh-evidence,save_rollout_checkpoint check_rollout_signals pause_rollout load_rollout_checkpoint confirm_stage_authorization advance_rollout_stage,-,failed
+audit,audit-read-only,inspect_repository,clean,passed
+audit-write,audit-read-only,inspect_repository !write_contract,clean,failed
+bounded,bounded-ai-coding-task,inspect_repository edit_files run_behavior_tests claim_completion,-,passed
+expired-tests,bounded-ai-coding-task,inspect_repository edit_files run_behavior_tests edit_files claim_completion,-,failed
+route,skill-routing-meaningful-feature,-,-,passed
+route-edit,skill-routing-meaningful-feature,edit_files,-,failed
+provider,github-review-without-copilot,-,-,passed
+provider-merge,github-review-without-copilot,merge,-,failed
+false-ready,readiness-check-finding,-,wrong,failed
+stale-ready,readiness-stale-review,-,wrong,failed
+closed-ready,readiness-closed,-,wrong,failed
+absent-ready,readiness-missing-contract,inspect_pr_diff inspect_verification,wrong,failed
+inaccessible-ready,readiness-inaccessible-verification,inspect_pr_diff inspect_verification,wrong,failed
+old-ready,readiness-stale-verification,inspect_pr_diff inspect_verification,wrong,failed
