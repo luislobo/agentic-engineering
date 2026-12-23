@@ -39,6 +39,7 @@
     "evals/cases.json",
     "tests/test_eval_evidence.py",
     "tests/test_evals.py",
+    "tests/test_workflow_details.py",
     "tests/test_scaffold_engineering.py",
     "skills/pr-feedback-closure/references/lifecycle.md",
     "skills/pr-readiness/references/merge-readiness.md",
@@ -69,6 +70,7 @@
     "evals/verification/workflow/Workflow.lean",
     "evals/verification/workflow/Workflow.tla",
     "evals/verification/workflow/WorkflowBroken.cfg",
+    "evals/verification/workflow/check_receipt.py",
     "evals/verification/workflow/controls.py",
     "evals/verification/workflow/models.py",
     "evals/verification/workflow/observe.py",
@@ -101,6 +103,15 @@
         "reply",
         "merge"
       ],
+      "detail_checks": {
+        "authorization": {"path": ["authorization"], "equals": true},
+        "formal": {"path": ["formal"], "equals": true},
+        "same_pr": {"path": ["same_pr"], "equals": true},
+        "routing": {"path": ["routing"], "equals": true},
+        "receipt": {"path": ["receipt"], "equals": true},
+        "reply": {"path": ["reply"], "equals": true},
+        "merge": {"path": ["merge"], "equals": true}
+      },
       "scope": "Presence of selected instruction clauses in the distributed skill."
     },
     "proof": {
@@ -119,6 +130,16 @@
         "Workflow.tlc",
         "Workflow.lean"
       ],
+      "detail_checks": {
+        "EvalEvidence.tlc": {"path": ["EvalEvidence.tlc"], "equals": 16},
+        "EvalEvidence.lean": {"path": ["EvalEvidence.lean"], "equals": "'EvalEvidence.evidence_gate_safe' depends on axioms: [propext]"},
+        "Readiness.tlc": {"path": ["Readiness.tlc"], "equals": 96},
+        "Readiness.lean": {"path": ["Readiness.lean"], "equals": "'PullRequest.readyRequiresCurrentClearOpen' depends on axioms: [propext]"},
+        "Scaffold.tlc": {"path": ["Scaffold.tlc"], "equals": 4},
+        "Scaffold.lean": {"path": ["Scaffold.lean"], "equals": "'preservesExisting' does not depend on any axioms"},
+        "Workflow.tlc": {"path": ["Workflow.tlc"], "equals": 12},
+        "Workflow.lean": {"path": ["Workflow.lean"], "equals": "'Workflow.current_reply' does not depend on any axioms\n'Workflow.write_guard' does not depend on any axioms"}
+      },
       "scope": "TLC checks four finite models. Lean checks the corresponding abstract properties."
     },
     "mutation": {
@@ -143,6 +164,22 @@
         "overwrite",
         "missing_gate"
       ],
+      "detail_checks": {
+        "EvalEvidence.tlc": {"path": ["EvalEvidence.tlc"], "equals": "result = \"failed\" | badEdit = TRUE"},
+        "EvalEvidence.lean": {"path": ["EvalEvidence.lean"], "equals": "error: unsolved goals\ncase edit"},
+        "Readiness.tlc": {"path": ["Readiness.tlc"], "equals": "verdict = \"ready\" | checkFinding = TRUE"},
+        "Readiness.lean": {"path": ["Readiness.lean"], "equals": "error: unsolved goals\ncase true.true.false.true"},
+        "Scaffold.tlc": {"path": ["Scaffold.tlc"], "equals": "draftCreated = TRUE | file = \"template\""},
+        "Scaffold.lean": {"path": ["Scaffold.lean"], "equals": "error: tactic 'rfl' failed, the left-hand side\n  createExclusively (some existing)"},
+        "Workflow.tlc": {"path": ["Workflow.tlc"], "equals": "decision = \"resolved\" | replied = FALSE"},
+        "Workflow.lean": {"path": ["Workflow.lean"], "equals": "error: tactic 'decide' proved that the proposition\n  resolve true true false"},
+        "missing_invariant": {"path": ["missing_invariant"], "equals": "TLC did not check CurrentReply"},
+        "stale_inspection": {"path": ["stale_inspection"], "equals": "passed"},
+        "stale_reply": {"path": ["stale_reply"], "equals": "passed"},
+        "ignored_write": {"path": ["ignored_write"], "equals": "passed"},
+        "overwrite": {"path": ["overwrite"], "equals": "created"},
+        "missing_gate": {"path": ["missing_gate"], "equals": "missing policy: same_pr"}
+      },
       "scope": "Require specific TLC and Lean counterexamples and observed faults in copied sources."
     }
   }

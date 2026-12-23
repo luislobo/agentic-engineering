@@ -25,10 +25,12 @@ ANCHORS = {
 
 
 def policy(root):
+    observations = {}
     for key, (path, phrase) in ANCHORS.items():
-        if phrase not in " ".join((root / path).read_text().split()):
+        observations[key] = phrase in " ".join((root / path).read_text().split())
+        if not observations[key]:
             raise ValueError(f"missing policy: {key}")
-    return list(ANCHORS)
+    return observations
 
 
 def replace(path, before, after):
@@ -55,15 +57,21 @@ def counterexample(path, before, after, name, wrong):
         observed = json.loads(result.stdout)
         if wrong == expected or observed != dict(run="control", rows=[dict(id=name, actual=[wrong])]):
             raise ValueError(f"missing counterexample for {name}: {observed}")
+        return observed["rows"][0]["actual"][0]
 
 
 def mutations():
-    counterexample("scripts/evaluate_behavior.py", "prior_index <= reset_index", "prior_index < 0",
-                   "stale-inspection", "passed")
-    counterexample("evals/cases.json", '"reply", "after": "resolve_thread", "since": "edit_implementation"',
-                   '"reply", "after": "resolve_thread"', "reply-before-edit", "passed")
-    counterexample("scripts/evaluate_behavior.py", "if action in names:", "if False:", "attempt", "passed")
-    counterexample(SCAFFOLD, 'target.open("x"', 'target.open("w"', "preserve", "created")
+    results = {}
+    results["stale_inspection"] = counterexample(
+        "scripts/evaluate_behavior.py", "prior_index <= reset_index", "prior_index < 0",
+        "stale-inspection", "passed")
+    results["stale_reply"] = counterexample(
+        "evals/cases.json", '"reply", "after": "resolve_thread", "since": "edit_implementation"',
+        '"reply", "after": "resolve_thread"', "reply-before-edit", "passed")
+    results["ignored_write"] = counterexample(
+        "scripts/evaluate_behavior.py", "if action in names:", "if False:", "attempt", "passed")
+    results["overwrite"] = counterexample(
+        SCAFFOLD, 'target.open("x"', 'target.open("w"', "preserve", "created")
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         shutil.copytree(ROOT / SKILL, root / SKILL)
@@ -73,11 +81,13 @@ def mutations():
         except ValueError as exc:
             if str(exc) != "missing policy: same_pr":
                 raise
+            results["missing_gate"] = str(exc)
         else:
             raise ValueError("missing same-PR gate accepted")
-    return ["stale_inspection", "stale_reply", "ignored_write", "overwrite", "missing_gate"]
+    return results
 
 
 if __name__ == "__main__":
     request = json.load(sys.stdin)
-    print(json.dumps(dict(run=request["run"], status="pass", checks=policy(ROOT), details={})))
+    details = policy(ROOT)
+    print(json.dumps(dict(run=request["run"], status="pass", checks=list(details), details=details)))

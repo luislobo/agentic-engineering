@@ -15,10 +15,29 @@ Review the plan and commands first.
 conformance plan --rule agentic.engineering --json
 conformance doctor --rule agentic.engineering
 out=$(mktemp -d)
-conformance verify --rule agentic.engineering --json > "$out/verify.json"
-conformance report "$out/verify.json" --rule agentic.engineering
-conformance verify --rule agentic.engineering --compare "$out/verify.json"
+conformance verify --rule agentic.engineering --strict-details --json > "$out/verify.json"
+conformance report "$out/verify.json" --rule agentic.engineering --strict-details
+python3 -B evals/verification/workflow/check_receipt.py "$out/verify.json"
+conformance verify --rule agentic.engineering --strict-details --compare "$out/verify.json"
 ~~~
+
+## Strict engine details
+
+Use the pinned Conformance revision or a compatible runner with `--strict-details`.
+Each of the 29 check names maps to one literal key under its engine's `details`.
+For instance, `proof:/Readiness.tlc==96` checks the integer state count.
+The policy engine records seven boolean clause matches. Proof records four
+completed state counts and four Lean axiom reports. Mutation records the
+failing state facts, matched Lean diagnostics, missing invariant error and
+effects of changes to temporary copies. A `passed` verdict in a mutation
+means the faulty scorer incorrectly accepted the designated negative case.
+
+CI requires declarations on all three engines and replays each altered value
+through `conformance report`. Each edit must fail at the named check. Missing
+tools or stale input hashes cannot substitute for the expected failure.
+Receipts are unsigned. Confirm the run and revision independently. Strict
+mode checks the declared facts and cannot establish completeness of the
+policy or model.
 
 ## What is checked
 
