@@ -16,7 +16,7 @@ Rejected. Copies would drift in safety rules, credits, and review behavior. A fi
 
 ### Shared skills with thin platform packages
 
-Selected. `skills/` is the keeper. Codex, Claude, and Copilot receive host-specific manifests. Antigravity uses the same open skills directly. All hosts consume the same five canonical skill identifiers; no platform retains a second workflow copy.
+Selected. `skills/` is the keeper. Codex, Claude, and Copilot receive host-specific manifests. Antigravity uses the same open skills directly. All hosts consume the same six canonical skill identifiers; no platform retains a second workflow copy.
 
 ## Consequential resolutions
 

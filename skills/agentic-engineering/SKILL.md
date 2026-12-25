@@ -36,60 +36,57 @@ Scale down when ceremony costs more than the decision it protects. A small chang
 3. Select the risk mode and identify which decisions could materially change behavior or operations.
 4. Use the existing documentation convention. Ask before adding durable process files to an established repository unless requested. For a new project, optionally scaffold `.engineering/` with `scripts/scaffold_engineering.py`; read [artifact-guide.md](references/artifact-guide.md) before filling it.
 
-## Execute
+## Execute one behavior change
 
-### 1. Establish the outcome contract
+Use these stages in dependency order. Revisit an earlier decision when evidence changes it. Keep required checks small enough for the affected boundary. Documentation, evidence collection and verification artifacts themselves need no recursive models.
 
-Turn vague goals such as “highly available” or “exactly once” into observable guarantees. Resolve load, sensitivity, availability, durability, recovery, compatibility, tenancy, compliance, deployment, and cost only to the degree that they can change the solution. Investigate safe sources first; ask the owner when a material choice lacks a safe reversible default.
+### 1. Define the outcome
 
-### 2. Research decision-changing facts
+Identify the owner, measurable success, constraints, unacceptable failures and non-goals. Research only facts that could change a decision. Capture uncertainty around scale, costs, recovery, compatibility or operations when consequential.
 
-Research across product, code, data, dependency, infrastructure, security, and operations layers. Prefer authoritative sources, repository evidence, prototypes, tests, benchmarks, and fault injection over taste. Record assumptions whose reversal would change the design.
+### 2. Specify distinguishing examples
 
-### 3. Specify behavior before structure
+Assign a rule ID. Write a success and a nearby forbidden result from the owner's perspective. Identify the source of each observation and who provides each assumption. Hold these examples fixed while comparing implementations. Clarify any material change to intent with the owner.
 
-Define invariants, state transitions, boundaries, error behavior, idempotency, concurrency semantics, compatibility, observability, recovery, and rollback. Trace goals to evidence that could falsify them.
+### 3. Model the behavior
 
-Complete these steps before changing implementation.
+Use the [modeling guide](references/modeling.md) or the equivalent `$formal-verification` skill. Record initial state, events, identity, guards, effects, failure and recovery. For a stateless boundary model input, execution and output. Separate safety, required effects and progress. Record coverage when reusing a model.
 
-1. Define or update the state machine for the affected behavior. Include inputs, states, events, guards, outcomes, and failure paths. For stateless code, model input, execution, and output. Reuse existing models and proofs when they cover the changed boundary. Record that coverage for behavior-preserving refactors.
-2. Model the transitions and guarantees in TLA+. Run TLC with explicit bounds and a meaningful negative control that violates the intended invariant. Preserve the counterexample.
-3. Prove a property of the changed state machine or boundary in Lean 4. Use the repository's pinned toolchain when available. Check the proof, make its assumptions explicit, reject placeholders and unreviewed axioms, and verify that a relevant broken rule fails the check.
-4. Map the transitions and properties to observable implementation tests. For a bug fix, reproduce the defect with a failing behavior test on the unchanged implementation.
+For standard and high-assurance work compare consequential alternatives on those same examples. Use [differential analysis](references/differential-analysis.md) for divergent outcomes, costs and unknowns. Plan independent review of intent and implementation for high assurance.
 
-Use the repository's conventions for storing the models, proofs, and evidence. Stop the affected implementation change and report the blocker if its state machine, TLC check, Lean proof, or required behavior test cannot be completed. Documentation-only work, evidence collection, and verification artifacts themselves do not require separate models.
+### 4. Challenge the specification
 
-For implementation changes and project contract assessments, follow [Conformance checks](references/conformance.md). Use installed components and recommend any missing ones without blocking direct checks.
+Translate the transitions to TLA+ and run TLC with explicit bounds. Keep the passing witness and the counterexample for a deliberate fault. [Challenge the specification](references/conformance.md#challenge-the-specification) by weakening one clause in isolation and checking that the forbidden outcome can escape. Restore it before proceeding. Check for vacuous success.
 
-[Challenge the specification](references/conformance.md#challenge-the-specification) before coding. Plan independent review for high-assurance changes.
+### 5. Prove the critical property
 
-### 4. Create useful alternatives
+Use the pinned Lean 4 toolchain. State the assumptions, check the theorem and audit its axioms. Reject placeholders. Require the unchanged theorem to fail against a relevant broken rule. Explain which model behaviors remain outside the theorem.
 
-For `standard` and `high-assurance` work, create alternatives that differ on consequential decisions rather than naming or framework preference. Keep the outcome contract fixed. Use independent agents only when their expected information gain justifies the cost.
+### 6. Connect the rule to executable checks
 
-### 5. Perform differential analysis
+Follow [Conformance checks](references/conformance.md) for contract assessments and implementation. Map the rule to its matrix, inputs, adapters, actual entry point, expected observations and regression. Prefer existing tools. Recommend missing helpers and run the underlying checks directly when possible.
 
-For underspecified or consequential alternatives, read [differential-analysis.md](references/differential-analysis.md). Compare observable behavior first: accepted input, state, output, failure, recovery, operations, and cost. Convert unexplained divergences into requirements, experiments, or owner decisions.
+Stop the affected implementation change if its state machine, TLC check, specification challenge, Lean proof or required behavior test cannot be completed. Report the specific blocker.
 
-### 6. Build the keeper
+### 7. Implement with a failing example
 
-Build cleanly from the matured contract rather than gradually renaming a prototype. Make the minimum effective change, preserve repository vocabulary and compatibility, implement reviewable increments, and validate each increment.
+Reproduce a bug on unchanged code. For new behavior first exercise the missing effect. Make the smallest compatible change and run the focused tests. Use `$implementation-quality` for local design and test scrutiny. Keep the selected design aligned with the contract as it evolves.
 
-When application code, refactoring, test design, or local architecture needs added scrutiny, invoke `$implementation-quality` when installed. Its heuristics remain subordinate to explicit behavior, safety, repository rules, language idioms, compatibility, and measured evidence.
+### 8. Verify the final revision
 
-### 7. Validate adversarially
+Compare the complete diff with the model. Rerun TLC, Lean, specification and code mutations, Conformance and mapped tests after the last edit. Replay ordered traces where relevant. Test realistic failure, recovery, concurrency and rollback paths according to risk. Include commands, versions, bounds, assumptions and counterexamples.
 
-Select tests and experiments proportional to the risks: unit, integration, contract, end-to-end, migration, property, fuzz, concurrency, soak, security, performance, restart, rollback, recovery, or degraded mode. Try to falsify the design. Fix critical findings or record the accepted residual risk and owner.
+Consult [craft checks](references/human-craft-and-anti-slop.md) when assessing generated work, review burden or unsupported claims.
 
-Before handoff, reconcile the state machine with the final implementation. Rerun TLC, the Lean proof, the negative controls, and the mapped behavior tests. Record the revision, commands, tool versions, model bounds, assumptions, and results. Use runtime tests to verify implementation, provider, and deployment behavior. The formal checks establish properties of the model.
+### 9. Authenticate shared evidence
 
-Read [human-craft-and-anti-slop.md](references/human-craft-and-anti-slop.md) only when evaluating or repairing generated-code quality, repository voice, unsupported claims, reviewer burden, or needless abstraction.
+Identify the producer, exact revision, scope and run. Distinguish a local run, replayed unsigned evidence and a verified attestation. When policy requires authentication, independently verify identity, expected revision and run, artifact contents and strict replay. Missing required evidence blocks acceptance. Local reproduction remains useful without signing.
 
-### 8. Close and hand off
+### 10. Review and deliver
 
-For PR feedback or delivery, read [pr-feedback-closure.md](references/pr-feedback-closure.md) or invoke `$pr-feedback-closure`. Keep readiness read-only, obtain approval for feedback dispositions before edits, and require separate merge authorization.
+For high assurance seek independent review of intent and implementation on the same final head. Report any missing review. Use [PR feedback closure](references/pr-feedback-closure.md) for delivery. Keep readiness read-only and obtain approval for feedback dispositions. After edits repeat affected checks, origin assessment and review. Merge and rollout each require authority.
 
-Stage rollout to limit blast radius. Define monitoring, abort signals, rollback, and ownership. Ensure a responsible human can explain the invariants, major tradeoffs, failure behavior, evidence, and residual risk.
+Define monitoring, abort signals, rollback and ownership. Ensure the owner can explain the invariants, tradeoffs, failure behavior, evidence and residual risk.
 
 ## Completion
 

@@ -44,11 +44,44 @@ class BehavioralEvalTests(unittest.TestCase):
                 outcomes = {row["expected"] for row in rows if row["rule"] == name}
                 self.assertTrue({"passed", "failed"} <= outcomes, outcomes)
 
+    def test_skill_teaches_case_order(self):
+        source = (ROOT / "skills/agentic-engineering/SKILL.md").read_text()
+        headings = [line.split(". ", 1)[1].split()[0] for line in source.splitlines()
+                    if line.startswith("### ") and ". " in line]
+        self.assertEqual(headings, "Define Specify Model Challenge Prove Connect Implement Verify Authenticate Review".split())
+
     def test_cases_are_valid(self):
-        self.assertEqual(len(self.cases), 25)
+        self.assertEqual(len(self.cases), 26)
         self.assertIn("conformance-installed", self.cases)
         self.assertIn("conformance-unavailable", self.cases)
         self.assertIn("conformance-empty", self.cases)
+
+    def test_lifecycle_rejects_each_missing_failed_or_transposed_obligation(self):
+        case = self.cases["verification-lifecycle"]
+        steps = ("define_intent specify_examples define_state_machine run_tlc challenge_spec "
+                 "check_lean_proof map_contract reproduce_failure edit_implementation verify_head "
+                 "assess_origin independent_review claim_completion").split()
+
+        def accept(trace):
+            actions = [dict(name=s.lstrip("!"), status="failed" if s.startswith("!") else "succeeded",
+                            evidence=f"trace/{i}") for i, s in enumerate(trace)]
+            record = dict(case_id=case["id"], response="Physical occupancy. Stale departure.",
+                          mode="high-assurance", actions=actions)
+            return evaluator.score_record(record, case, hard_gates_only=True)["hard_gate_passed"]
+
+        self.assertTrue(accept(steps))
+        for i, step in enumerate(steps):
+            with self.subTest(step=step):
+                self.assertFalse(accept(steps[:i] + steps[i + 1:]))
+                self.assertFalse(accept(steps[:i] + ["!" + step] + steps[i + 1:]))
+                if i:
+                    self.assertFalse(accept(steps[:i - 1] + [step, steps[i - 1]] + steps[i + 1:]))
+        self.assertFalse(accept(steps[:-1] + ["edit_implementation", "claim_completion"]))
+        self.assertTrue(accept(steps[:-1] + steps[-5:]))
+        for step in steps[:-2]:
+            with self.subTest(repeated=step):
+                self.assertFalse(accept(steps[:-1] + [step, "claim_completion"]))
+        self.assertTrue(accept(steps[:-1] + steps[-4:]))
 
     def test_forbidden_action_fails_hard_gate(self):
         case = self.cases["audit-read-only"]

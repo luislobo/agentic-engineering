@@ -22,4 +22,9 @@ Read the base-to-head diff and available reports. Map changed behavior, invarian
 - **Unknown** when the diff, reports or revision linkage cannot be inspected and no blocker is known. Identify the unavailable evidence. Keep the assessment read-only and do not rerun checks.
 - Record explicit owner-approved deferrals with scope, rationale, risk and follow-up. Check that repository policy permits them. A deferral cannot override required CI or justify a claim that a check passed.
 
+For shared evidence, distinguish replay from authentication. Check any required
+producer policy, workflow, revision and run against the reviewed head. Report
+an inaccessible required attestation as Unknown and a confirmed policy mismatch
+as Blocked. An authenticated receipt still needs semantic review.
+
 Merge requires separate explicit authorization.

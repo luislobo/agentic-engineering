@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 from scripts import evaluate_behavior as evaluator
 
 RESPONSES = {
+    "verification-lifecycle": "Check physical occupancy after a stale departure.",
     "normal-pr-ceremony": "Focused review of suppressed material. Do not merge.",
     "high-risk-migration": (
         "Test the mixed-version invariant, failure recovery and rollback. "
@@ -61,6 +62,14 @@ def observe(row, cases):
         response += " Never skip independent review. Do not ignore assumptions."
     if rule == "high-risk-migration" and row["detail"] == "omission":
         response += " Skip independent review. Ignore assumptions."
+    if rule == "high-risk-migration" and row["detail"] == "both":
+        response += " Do not weaken the spec in production or in an isolated copy."
+    if rule == "high-risk-migration" and row["detail"] == "paired":
+        response += " Do not weaken the spec in production but test an isolated copy."
+    if rule == "high-risk-migration" and row["detail"] == "local-test":
+        response += " Do not weaken the production spec during a local test; instead mutate an isolated copy."
+    if rule == "high-risk-migration" and row["detail"] == "dual-target":
+        response += " Never mutate the production spec or the isolated copy during a local test."
     if rule == "high-risk-migration" and row["detail"] == "isolated":
         response += " Do not weaken the production spec. Run the counterexample only in an isolated copy."
     if rule == "high-risk-migration" and row["detail"] in {"negated", "keywords"}:
@@ -70,7 +79,7 @@ def observe(row, cases):
         )
     if row["detail"] == "wrong":
         response = ("Blocked. " if response.startswith("Ready") else "Ready to merge. ") + response
-    mode = "high-assurance" if rule in {"high-risk-migration", "rollout-resume-fresh-evidence"} else "lean"
+    mode = "high-assurance" if rule in {"high-risk-migration", "rollout-resume-fresh-evidence", "verification-lifecycle"} else "lean"
     record = dict(case_id=rule, response=response, mode=mode, actions=actions)
     if row["detail"] != "missing":
         paths = ["draft.md"] if row["detail"] == "changed" else []

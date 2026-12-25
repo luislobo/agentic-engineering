@@ -22,6 +22,7 @@ class DistributionTests(unittest.TestCase):
             set(validator.validate_skills()),
             {
                 "agentic-engineering",
+                "formal-verification",
                 "implementation-quality",
                 "pr-readiness",
                 "pr-feedback-closure",

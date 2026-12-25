@@ -23,6 +23,11 @@ security, data, concurrency, migration, or operational risk emerges.
 
 A status, explanation, review, or diagnosis request is read-only unless the user also asks for changes. Never publish, merge, deploy, migrate data, delete resources, or perform another consequential external action without authorization for that specific action.
 
+For a bounded behavior change, write an allowed example and a nearby forbidden one.
+Use the smallest check that distinguishes them. If ordering, identity, concurrency
+or recovery materially changes the contract, switch to `$agentic-engineering`.
+For a standalone modeling task use `$formal-verification` when available.
+
 ## Required gates
 
 1. **Contract before code.** State the observable goal, non-goals, constraints, acceptance criteria, permissions, and required evidence before editing. Infer straightforward details from repository evidence; ask only when a missing choice would materially change the result.

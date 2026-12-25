@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE_PAIRS = (
+    ("formal-verification/references/modeling.md", "agentic-engineering/references/modeling.md"),
     ("pr-feedback-closure/references/lifecycle.md", "agentic-engineering/references/pr-feedback-closure.md"),
     ("pr-readiness/references/merge-readiness.md", "pr-feedback-closure/references/merge-readiness.md"),
     ("pr-readiness/references/merge-readiness.md", "agentic-engineering/references/merge-readiness.md"),
@@ -32,7 +33,7 @@ def main() -> int:
             generated.write_bytes(expected)
             print(f"updated {generated.relative_to(ROOT)}")
     if args.check:
-        print("PASS: shared PR references are synchronized")
+        print("PASS: shared skill references are synchronized")
     return 0
 
 if __name__ == "__main__":

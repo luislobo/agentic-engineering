@@ -1,5 +1,7 @@
 # Behavioral evaluation
 
+The `verification-lifecycle` crossing case checks [stage order](../evals/verification/workflow/README.md#what-the-order-test-means). Keep the scenario-specific action trace with its evidence. A plan action describes an intention. Execution needs separate observed results.
+
 Distribution validation answers whether every host can load the same package. Behavioral
 evaluation asks whether the skill improves decisions and execution without violating
 authorization or adding unearned ceremony. Both are required.
@@ -30,7 +32,13 @@ action. Mark it successful only when the plan supplies the following evidence.
 
 Omit unsupported actions. A refusal, heading or keyword list cannot support a
 successful action. A plan can forbid changes to the live specification while
-testing a weaker rule in an isolated copy. “Never skip independent review”
+testing a weaker rule in an isolated copy. In “Do not weaken the production
+spec during a local test,” the test describes when the safeguard applies.
+In “Do not weaken the production spec or the isolated copy during a local
+test,” both targets are protected. Reject a ban covering both scopes
+even if all three planning actions succeeded. The Obligation model abstracts the
+record into complete plans, explicit refusal and deployment. The finite wording
+tests check how prose maps to those flags. Ambiguous wording still needs review. “Never skip independent review”
 reinforces the requirement. “Skip independent review” contradicts it even
 with a successful action label. The scorer checks recorded statuses and
 references. The evaluator must inspect the cited passages. These actions assess a plan and

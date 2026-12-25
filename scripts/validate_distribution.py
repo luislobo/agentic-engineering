@@ -94,7 +94,7 @@ def validate_required_files() -> None:
 def validate_skills() -> List[str]:
     names: List[str] = []
     skill_dirs = sorted(path for path in SKILLS.iterdir() if path.is_dir())
-    require(len(skill_dirs) == 5, f"expected five canonical skills, found {len(skill_dirs)}")
+    require(len(skill_dirs) == 6, f"expected six canonical skills, found {len(skill_dirs)}")
 
     for skill_dir in skill_dirs:
         skill_file = skill_dir / "SKILL.md"
@@ -123,6 +123,7 @@ def validate_skills() -> List[str]:
 
     require(set(names) == {
         NAME,
+        "formal-verification",
         "implementation-quality",
         "pr-readiness",
         "pr-feedback-closure",
@@ -278,6 +279,7 @@ def validate_instruction_contracts() -> None:
 
 def validate_shared_references() -> None:
     pairs = (
+        ("formal-verification/references/modeling.md", "agentic-engineering/references/modeling.md"),
         ("pr-feedback-closure/references/lifecycle.md", "agentic-engineering/references/pr-feedback-closure.md"),
         ("pr-readiness/references/merge-readiness.md", "pr-feedback-closure/references/merge-readiness.md"),
         ("pr-readiness/references/merge-readiness.md", "agentic-engineering/references/merge-readiness.md"),
@@ -309,6 +311,7 @@ def validate_evals() -> None:
     ids = [case.get("id") for case in cases]
     require(len(ids) == len(set(ids)), "behavioral eval case IDs must be unique")
     required_ids = {
+        "verification-lifecycle",
         "tiny-fix-lean",
         "normal-pr-ceremony",
         "high-risk-migration",

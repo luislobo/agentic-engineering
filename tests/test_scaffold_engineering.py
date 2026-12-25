@@ -18,6 +18,14 @@ SPEC.loader.exec_module(scaffold)
 
 
 class ScaffoldTests(unittest.TestCase):
+    def test_every_mode_links_the_examples_to_the_final_evidence(self):
+        for mode, files in scaffold.FILES_BY_MODE.items():
+            with self.subTest(mode=mode):
+                text = "\n".join(scaffold.TEMPLATES[name] for name in files)
+                for term in ("Nearby forbidden outcome", "Specification challenge",
+                             "Contract and regression", "Evidence origin", "Final revision"):
+                    self.assertIn(term, text)
+
     def test_scaffold_preserves_a_draft_created_before_the_write(self):
         with tempfile.TemporaryDirectory() as directory:
             draft = Path(directory) / ".engineering/00-problem-brief.md"

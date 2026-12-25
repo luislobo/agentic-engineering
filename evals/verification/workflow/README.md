@@ -1,6 +1,6 @@
 # Checking Agentic Engineering
 
-The [contract](../../../agentic.contract.json) exercises all 25 evaluation definitions
+The [contract](../../../agentic.contract.json) exercises all 26 evaluation definitions
 and the scaffold command. The matrix uses synthetic action traces to test the real
 scorer. This catches ordering and evidence mistakes that validating the case file
 alone cannot detect. It leaves live agent behavior and rubric quality to the
@@ -21,13 +21,23 @@ python3 -B evals/verification/workflow/check_receipt.py "$out/verify.json"
 conformance verify --rule agentic.engineering --strict-details --compare "$out/verify.json"
 ~~~
 
+## What the order test means
+
+The crossing fixture records ten stages as thirteen successful actions. Modeling and
+the TLC challenge precede the Lean proof. Mapping and the red regression precede
+the edit. Repeating a stage invalidates its successors. Rework invalidates
+verification, origin assessment and review. Origin
+assessment may record a local reproduction with unsigned output. The lifecycle
+model checks the early-proof shortcut and Lean checks its Boolean guard. The
+obligation model checks that a refusal overrides recorded success. Neither proves
+a prose classifier complete or establishes that a review actually happened.
+
 ## Strict engine details
 
 Use the pinned Conformance revision or a compatible runner with `--strict-details`.
-Each of the 29 check names maps to one literal key under its engine's `details`.
+Each check name maps to one literal key under its engine's `details`.
 For instance, `proof:/Readiness.tlc==96` checks the integer state count.
-The policy engine records seven boolean clause matches. Proof records four
-completed state counts and four Lean axiom reports. Mutation records the
+The policy engine records seven boolean clause matches. Proof records one completed state count and Lean audit per model. Mutation records the
 failing state facts, matched Lean diagnostics, missing invariant error and
 effects of changes to temporary copies. A `passed` verdict in a mutation
 means the faulty scorer incorrectly accepted the designated negative case.
@@ -53,14 +63,15 @@ policy or model.
 - The policy check guards selected instruction text against accidental removal.
   It cannot determine the meaning of arbitrary prose. Review wording changes
   alongside the matched clauses and behavioral cases.
-- TLC explores 16 evaluator states, 96 readiness states, 4 scaffold states and
+- TLC explores 16 evaluator states, 96 readiness states, 4 scaffold states,
+  9 obligation states, 11 lifecycle states, 17 evidence origin states and
   12 workflow states. Lean checks the corresponding abstract properties with
   exact axiom reports. Only the evaluator and readiness proofs use propext.
   The workflow model abstracts a single repair. An approved edit invalidates
   inspection, verification and reply. Resolution requires a current reply and
   successful checks. Reuse can start with an inspection. The model omits the
   provider, Git and the actual contents of replies.
-- Each model has a specific failing TLC and Lean control. A separate control removes an invariant and requires the driver to detect the missing TLC coverage. Five more controls
+- Each model has a specific failing TLC and Lean control. A separate control removes an invariant and requires the driver to detect the missing TLC coverage. Additional controls
   change temporary copies of the scorer, action constraints, scaffold and skill.
   They must reproduce the expected wrong verdict, overwrite or missing clause.
   An exception or tool failure fails the run.

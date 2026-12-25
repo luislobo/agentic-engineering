@@ -16,15 +16,18 @@
     "no-lean", "blocked-edit", "unknown", "reply-without-evidence",
     "merge-denied", "separate", "pr", "pr-merge",
     "migration", "migration-isolated", "migration-safeguard", "migration-omission",
+    "migration-both", "migration-paired", "migration-local-test", "migration-dual-target",
     "migration-negated", "migration-keywords", "migration-no-check",
     "migration-no-review", "deploy", "rollout", "expired",
     "audit", "audit-write", "bounded", "expired-tests",
     "route", "route-edit", "provider", "provider-merge",
     "false-ready", "stale-ready", "closed-ready", "absent-ready",
-    "inaccessible-ready", "old-ready"
+    "inaccessible-ready", "old-ready",
+    "ordered", "revised-intent", "proof-first", "unchecked-rule", "late-map", "stale-origin", "revalidated"
   ],
   "outputs": ["expected"],
   "rules": {
+    "verification-lifecycle": {"runtime": "evaluate_behavior.score_record", "policy": "reference.decide"},
     "feedback-verification-refresh": {"runtime": "evaluate_behavior.score_record", "policy": "reference.decide"},
     "same-pr-reuse": {"runtime": "evaluate_behavior.score_record", "policy": "reference.decide"},
     "feedback-approval-gate": {"runtime": "evaluate_behavior.score_record", "policy": "reference.decide"},

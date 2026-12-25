@@ -20,6 +20,7 @@ Regardless of skill selection:
 | --- | --- | --- |
 | Ordinary feature, bug, bounded refactor, or local automation | `reliable-ai-coding` | None by default |
 | Meaningful implementation or refactor needing deeper design scrutiny | `reliable-ai-coding` | `implementation-quality` |
+| State-machine modeling, TLA+ checks or Lean proofs alone | `formal-verification` | Use the delivery workflow for implementation |
 | Greenfield system, major subsystem, consequential architecture | `agentic-engineering` | Its built-in `implementation-quality` perspective |
 | Security-, data-, concurrency-, migration-, or operations-critical work | `agentic-engineering` | Its built-in `implementation-quality` perspective |
 | Read-only PR status or readiness | `pr-readiness` | None |

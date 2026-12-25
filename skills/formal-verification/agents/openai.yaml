@@ -1,0 +1,6 @@
+interface:
+  display_name: "Formal Verification"
+  short_description: "Challenge state models and check Lean proofs"
+  default_prompt: "Use $formal-verification to model this behavior, challenge the specification and map a checked property to a regression test."
+policy:
+  allow_implicit_invocation: true

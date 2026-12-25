@@ -13,6 +13,7 @@ and upstream sources.
 | Skill | Purpose |
 | --- | --- |
 | `agentic-engineering` | Risk-scaled system design and delivery: outcomes, invariants, alternatives, differential analysis, keeper implementation, adversarial validation, rollout, and handoff |
+| `formal-verification` | Model a transition, challenge the specification, prove a property and map it to a regression |
 | `implementation-quality` | A complementary implementation lens covering TDD, SOLID, clean code, object responsibilities, code smells, patterns, testing, and local architecture |
 | `reliable-ai-coding` | A daily AI-coding operating loop for precise task contracts, targeted context, bounded tools, objective verification, and efficient context reuse |
 | `pr-readiness` | A strictly read-only pull-request readiness report |
@@ -51,7 +52,7 @@ and return objective verification evidence.
 
 Use one primary skill per task. `reliable-ai-coding` is the default for ordinary code changes;
 `agentic-engineering` replaces it for consequential architecture or high-risk work.
-`implementation-quality` is the optional companion lens. PR readiness and feedback closure remain
+Use `formal-verification` for modeling and `implementation-quality` for implementation scrutiny. PR readiness and feedback closure remain
 separate read-only and mutating workflows. See [skill selection and prompt recipes](docs/SKILL_RECIPES.md).
 
 ### Claude Code
@@ -120,19 +121,30 @@ The integrated 25/50/25 model is about ownership, not a literal time or code quo
 2. **Agent-amplified execution:** agents research, compare, implement, test, challenge, and document consequential choices.
 3. **Human-accepted result:** a responsible person inspects load-bearing paths and evidence, accepts residual risk, and decides whether to release.
 
-For significant work, the main workflow:
+### From intent to delivery
 
-1. establishes an outcome contract;
-2. researches decision-changing facts;
-3. specifies invariants and failure behavior;
-4. creates risk-scaled alternatives;
-5. compares divergences to expose missing specification;
-6. builds a clean keeper;
-7. validates behavior and craft adversarially;
-8. closes review feedback when applicable;
-9. stages rollout and transfers operational understanding.
+| Stage | What the reviewer should be able to inspect |
+| --- | --- |
+| 1. Define | An owner's outcome, decision boundary and unacceptable loss |
+| 2. Specify | A legitimate example and its nearest forbidden neighbor |
+| 3. Model | State, events, identity, guards, effects and progress assumptions |
+| 4. Challenge | A bounded TLC run, the bad transition and the weakened rule that hides it |
+| 5. Prove | A checked Lean theorem, dependencies and a broken-rule control |
+| 6. Connect | One rule ID carried through a contract, matrix and entry point |
+| 7. Implement | A red regression followed by the smallest compatible repair |
+| 8. Verify | Replayed traces, negative controls and tests on the final revision |
+| 9. Authenticate | Evidence origin and limits, with independent authentication where required |
+| 10. Review and deliver | Review on the same head, acceptance, monitoring and rollback |
+
+[Work through one crossing](https://github.com/luislobo/intersection-verification)
+or inspect the [executable order test](evals/verification/workflow/README.md#what-the-order-test-means).
+The guide defines the order of decisions. Iterate when a counterexample changes a premise.
 
 Keep the verification sources for a behavior change in the **same PR**. Include applicable Conformance contracts and cases, regression tests, TLA+ specifications and Lean 4 proofs. If existing coverage suffices, identify the cases and explain why. Rerun on the final head after review fixes. [Review the same-PR checklist](docs/FORMAL_VERIFICATION.md#what-belongs-in-the-same-pr).
+
+For shared CI evidence, the optional [provenance pilot](docs/PROVENANCE.md)
+binds a post-merge evidence manifest to its GitHub Actions producer. Local
+verification and the v1 receipt format remain unchanged.
 
 The [formal verification guide](docs/FORMAL_VERIFICATION.md) uses a lost-reply retry to show what TLC, Lean 4, and a runtime test each check.
 
