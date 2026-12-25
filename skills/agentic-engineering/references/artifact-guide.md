@@ -20,6 +20,10 @@ Keep artifacts terse and decision-oriented. Use the repository's established doc
 
 The scaffold script creates the files appropriate to the selected risk mode and never overwrites an existing file.
 
+The filenames group records by topic. Fill them as decisions become available.
+Start with the brief and paired examples, then the model, challenge, proof and mapping.
+Record the regression before repair. Revisit validation, origin and review after edits.
+
 ## Problem brief
 
 Capture:

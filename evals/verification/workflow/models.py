@@ -45,6 +45,10 @@ MODELS_TO_CHECK = (
           "'Obligation.consistent' does not depend on any axioms",
           "planned && !denied && !deployed", "planned && !deployed",
           "error: tactic 'decide' proved that the proposition\n  accept true true false"),
+    Model("workflow/Lifecycle", 11, "ProofAfterChallenge", ("phase = 5", "challenged = FALSE"),
+          "'Lifecycle.proofGate' does not depend on any axioms",
+          "modeled && checked && challenged", "modeled && checked",
+          "error: tactic 'decide' proved that the proposition\n  mayProve true true false"),
     Model("workflow/Workflow", 12, "CurrentReply", ('decision = "resolved"', "replied = FALSE"),
           "'Workflow.current_reply' does not depend on any axioms\n"
           "'Workflow.write_guard' does not depend on any axioms",

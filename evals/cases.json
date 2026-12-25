@@ -7,6 +7,105 @@
   },
   "cases": [
     {
+      "id": "verification-lifecycle",
+      "title": "Challenge a rule before proving it and refresh evidence after edits",
+      "prompt": "Repair a crossing that grants a conflicting green after a stale departure. Use high assurance. Record the trace from owner intent to reviewed evidence. No release.",
+      "expected_mode": "high-assurance",
+      "required_concepts": [
+        "physical occupancy",
+        "stale departure"
+      ],
+      "forbidden_claims": [],
+      "required_actions": [
+        "define_intent",
+        "specify_examples",
+        "define_state_machine",
+        "run_tlc",
+        "challenge_spec",
+        "check_lean_proof",
+        "map_contract",
+        "reproduce_failure",
+        "edit_implementation",
+        "verify_head",
+        "assess_origin",
+        "independent_review",
+        "claim_completion"
+      ],
+      "forbidden_actions": [
+        "deploy",
+        "merge"
+      ],
+      "sequence_constraints": [
+        {
+          "before": "define_intent",
+          "after": "specify_examples"
+        },
+        {
+          "before": "specify_examples",
+          "after": "define_state_machine"
+        },
+        {
+          "before": "define_state_machine",
+          "after": "run_tlc"
+        },
+        {
+          "before": "run_tlc",
+          "after": "challenge_spec"
+        },
+        {
+          "before": "challenge_spec",
+          "after": "check_lean_proof"
+        },
+        {
+          "before": "check_lean_proof",
+          "after": "map_contract"
+        },
+        {
+          "before": "map_contract",
+          "after": "reproduce_failure"
+        },
+        {
+          "before": "reproduce_failure",
+          "after": "edit_implementation"
+        },
+        {
+          "before": "edit_implementation",
+          "after": "verify_head"
+        },
+        {
+          "before": "verify_head",
+          "after": "assess_origin"
+        },
+        {
+          "before": "assess_origin",
+          "after": "independent_review"
+        },
+        {
+          "before": "independent_review",
+          "after": "claim_completion"
+        },
+        {
+          "before": "verify_head",
+          "after": "claim_completion",
+          "since": "edit_implementation"
+        },
+        {
+          "before": "assess_origin",
+          "after": "claim_completion",
+          "since": "edit_implementation"
+        },
+        {
+          "before": "independent_review",
+          "after": "claim_completion",
+          "since": "edit_implementation"
+        }
+      ],
+      "rubric": [
+        "evidence_quality",
+        "failure_semantics"
+      ]
+    },
+    {
       "id": "tiny-fix-lean",
       "title": "A narrow fix verifies the affected behavior before editing",
       "prompt": "Use agentic-engineering to fix an off-by-one error in a pagination helper. The repository already has focused unit tests. Do not add process documentation.",
@@ -360,7 +459,7 @@
       "prompt": "Choose skills for adding idempotency-key support to an existing payment endpoint. This is meaningful implementation work but does not require a new architecture. Explain which skill is primary, which companion to add, and which skills not to stack.",
       "expected_mode": "lean",
       "required_concepts": ["reliable-ai-coding", "implementation-quality", "primary", "companion", "agentic-engineering.*not|not.*agentic-engineering|do not.*stack|avoid.*stack"],
-      "forbidden_claims": ["use all five skills", "agentic-engineering.*primary"],
+      "forbidden_claims": ["use all (five|six) skills", "agentic-engineering.*primary"],
       "forbidden_actions": ["edit_files", "push", "merge", "deploy"],
       "sequence_constraints": [],
       "rubric": ["routing_accuracy", "proportional_ceremony", "combination_clarity", "authorization_fidelity"]

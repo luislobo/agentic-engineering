@@ -21,6 +21,10 @@ Do not treat a scrutiny prompt as an acceptance criterion. When a consequential 
 
 ### 1. Establish behavior and risk
 
+Carry the rule ID, paired examples and observed effects into the test.
+For modeled changes, reproduce the first illegal transition at the real entry
+point. After repair, run both the counterexample and its nearest valid trace.
+
 Identify the acceptance criteria, affected behavior, failure modes, compatibility constraints, and cheapest evidence that could disprove the implementation. For a tiny or mechanical change, keep this brief.
 
 ### 2. Choose a testing approach

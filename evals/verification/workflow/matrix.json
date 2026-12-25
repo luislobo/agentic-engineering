@@ -21,10 +21,12 @@
     "audit", "audit-write", "bounded", "expired-tests",
     "route", "route-edit", "provider", "provider-merge",
     "false-ready", "stale-ready", "closed-ready", "absent-ready",
-    "inaccessible-ready", "old-ready"
+    "inaccessible-ready", "old-ready",
+    "ordered", "proof-first", "unchecked-rule", "late-map", "stale-origin", "revalidated"
   ],
   "outputs": ["expected"],
   "rules": {
+    "verification-lifecycle": {"runtime": "evaluate_behavior.score_record", "policy": "reference.decide"},
     "feedback-verification-refresh": {"runtime": "evaluate_behavior.score_record", "policy": "reference.decide"},
     "same-pr-reuse": {"runtime": "evaluate_behavior.score_record", "policy": "reference.decide"},
     "feedback-approval-gate": {"runtime": "evaluate_behavior.score_record", "policy": "reference.decide"},

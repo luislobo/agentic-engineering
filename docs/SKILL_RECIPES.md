@@ -25,6 +25,7 @@ is consequential enough for `agentic-engineering`. Do not add `reliable-ai-codin
 | --- | --- | --- | --- |
 | Small feature, ordinary bug, bounded refactor, local automation | `reliable-ai-coding` | None by default | Supplies the task contract, context, permissions, implementation loop, and evidence gate |
 | Meaningful implementation or refactor where design quality matters | `reliable-ai-coding` | `implementation-quality` | Adds TDD, testing, cohesion, complexity, and design scrutiny |
+| State-machine modeling, TLA+ checks or Lean proofs alone | `formal-verification` | Use the delivery workflow for implementation | Explain the assumptions and evidence boundary |
 | Greenfield system, major subsystem, consequential architecture | `agentic-engineering` | Built-in `implementation-quality` perspective | Adds risk modes, alternatives, differential analysis, failure semantics, rollout, and handoff |
 | Security-, data-, concurrency-, migration-, or operations-critical work | `agentic-engineering` | Built-in `implementation-quality` perspective | Requires standard or high-assurance treatment |
 | Read-only PR status or merge-readiness assessment | `pr-readiness` | None | Mutation is explicitly prohibited |

@@ -16,6 +16,9 @@ TEMPLATES = {
 
 ## Success measures
 
+| Rule ID | Allowed outcome | Nearby forbidden outcome | Independent observation | Assumption owner |
+|---|---|---|---|---|
+
 ## Abort signals
 
 ## Load, growth, and limits
@@ -120,12 +123,22 @@ Rationale:
 | Goal or invariant | Evidence | Command or environment | Result | Remaining risk |
 |---|---|---|---|---|
 
+## From requirement to observation
+
+| Rule ID | State transition | Specification challenge and TLC witness | Lean property and failed control | Contract and regression |
+|---|---|---|---|---|
+
 ## Adversarial findings
 
 ## Formal verification evidence, when applicable
 
 | Invariant and assumptions | Revision, tool version, and configuration | Command and outcome | Counterexample or proof limit |
 |---|---|---|---|
+
+## Evidence origin and review
+
+| Final revision | Producer and run | Local, unsigned or authenticated | Replay and limits | Independent reviewer |
+|---|---|---|---|---|
 
 ## Accepted residual risks
 """,

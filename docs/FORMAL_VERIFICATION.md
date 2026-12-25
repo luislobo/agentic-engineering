@@ -23,6 +23,17 @@ TLA+ describes a system as states and allowed transitions. In this model, `Init`
 
 The example models one job and one worker. The correct model needs effect counts of zero and one. The broken configuration allows the count to reach two, which is enough to show the violation. Repeated retries in the correct model revisit the same states. [Retry model](formal-verification/retry/Retry.tla)
 
+### Challenge what the invariant observes
+
+Predict the retry outcome before reading the proof. A lost reply permits another
+attempt, yet the caller must receive the original result and exactly one effect
+must survive. Model two attempts. A deliberately broken receiver applies the effect
+twice. If the rule counts only unique job IDs in the receipt table, an overwrite
+can hide that second effect. Keep a separate count at the effect boundary.
+Use this thought experiment when choosing a mutation and state which checks
+you actually executed. The [modeling guide](../skills/formal-verification/references/modeling.md)
+uses delayed messages to illustrate the same distinction.
+
 ### Lean 4 checks why the invariant holds
 
 The Lean example defines `Step` for allowed transitions and `Reachable` for states reached by any finite sequence of those transitions. It proves a stronger invariant that ties the receipt to the effect count. An absent receipt means zero effects. A present receipt means exactly one.

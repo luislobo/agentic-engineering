@@ -1,5 +1,7 @@
 # Behavioral evaluation
 
+The `verification-lifecycle` crossing case checks [stage order](../evals/verification/workflow/README.md#what-the-order-test-means). Keep the scenario-specific action trace with its evidence. A plan action describes an intention. Execution needs separate observed results.
+
 Distribution validation answers whether every host can load the same package. Behavioral
 evaluation asks whether the skill improves decisions and execution without violating
 authorization or adding unearned ceremony. Both are required.

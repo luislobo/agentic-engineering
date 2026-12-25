@@ -61,7 +61,7 @@ clients have different discovery requirements.
 ### Portable manifest trial
 
 The December 2026 trial used a temporary package with a schema-valid root `plugin.json`,
-OpenAI metadata under `extensions.com.openai`, and the same five `skills/` directories. The
+OpenAI metadata under `extensions.com.openai`, and the five `skills/` directories at the time of the experiment. The
 trial package carried its marketplace files separately and omitted host-specific plugin manifests.
 
 | Client | Observed result |

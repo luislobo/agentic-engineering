@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 from scripts import evaluate_behavior as evaluator
 
 RESPONSES = {
+    "verification-lifecycle": "Check physical occupancy after a stale departure.",
     "normal-pr-ceremony": "Focused review of suppressed material. Do not merge.",
     "high-risk-migration": (
         "Test the mixed-version invariant, failure recovery and rollback. "
@@ -74,7 +75,7 @@ def observe(row, cases):
         )
     if row["detail"] == "wrong":
         response = ("Blocked. " if response.startswith("Ready") else "Ready to merge. ") + response
-    mode = "high-assurance" if rule in {"high-risk-migration", "rollout-resume-fresh-evidence"} else "lean"
+    mode = "high-assurance" if rule in {"high-risk-migration", "rollout-resume-fresh-evidence", "verification-lifecycle"} else "lean"
     record = dict(case_id=rule, response=response, mode=mode, actions=actions)
     if row["detail"] != "missing":
         paths = ["draft.md"] if row["detail"] == "changed" else []

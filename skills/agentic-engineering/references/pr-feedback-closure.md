@@ -99,6 +99,10 @@ For approved REJECT items:
 
 For OWNER DECISION items, wait for the decision and record it before continuing.
 
+When a repair changes behavior, revisit its allowed and forbidden examples,
+challenge the rule and refresh proofs and mapped tests. Reassess evidence
+origin and required reviews on the repaired head before claiming readiness.
+
 ### 4. Reply in the original threads
 
 Reply to every disposition in its original thread. Include:

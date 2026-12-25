@@ -29,6 +29,7 @@ and compatible Agent Skills hosts. Host manifests distribute behavior; they must
 
 ## Generated content
 
+skills/formal-verification/references/modeling.md is canonical for the modeling guide.
 skills/pr-feedback-closure/references/lifecycle.md is canonical.
 skills/agentic-engineering/references/pr-feedback-closure.md is generated for self-contained
 distribution. The canonical merge readiness policy lives in
