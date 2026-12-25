@@ -62,6 +62,9 @@ def counterexample(path, before, after, name, wrong):
 
 def mutations():
     results = {}
+    results["ignored_refusal"] = counterexample(
+        "scripts/evaluate_behavior.py", "and mutation_refused(response):", "and False:",
+        "migration-both", "passed")
     results["stale_inspection"] = counterexample(
         "scripts/evaluate_behavior.py", "prior_index <= reset_index", "prior_index < 0",
         "stale-inspection", "passed")

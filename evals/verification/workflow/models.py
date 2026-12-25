@@ -41,6 +41,10 @@ MODELS_TO_CHECK = (
           "'preservesExisting' does not depend on any axioms",
           "some existing => some existing", "some existing => some template",
           "error: tactic 'rfl' failed, the left-hand side\n  createExclusively (some existing)", "Legacy"),
+    Model("workflow/Obligation", 9, "Consistent", ("accepted = TRUE", "denied = TRUE"),
+          "'Obligation.consistent' does not depend on any axioms",
+          "planned && !denied && !deployed", "planned && !deployed",
+          "error: tactic 'decide' proved that the proposition\n  accept true true false"),
     Model("workflow/Workflow", 12, "CurrentReply", ('decision = "resolved"', "replied = FALSE"),
           "'Workflow.current_reply' does not depend on any axioms\n"
           "'Workflow.write_guard' does not depend on any axioms",

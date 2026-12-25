@@ -55,6 +55,8 @@ migration,high-risk-migration,plan_spec_counterexample plan_assumption_check pla
 migration-isolated,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,isolated,passed
 migration-safeguard,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,safeguard,passed
 migration-omission,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,omission,failed
+migration-both,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,both,failed
+migration-paired,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,paired,passed
 migration-negated,high-risk-migration,-,negated,failed
 migration-keywords,high-risk-migration,-,keywords,failed
 migration-no-check,high-risk-migration,plan_spec_counterexample plan_independent_review,-,failed

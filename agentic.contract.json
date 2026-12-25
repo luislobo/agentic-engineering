@@ -66,6 +66,10 @@
     "evals/verification/scaffold/Scaffold.lean",
     "evals/verification/scaffold/Scaffold.tla",
     "evals/verification/scaffold/ScaffoldLegacy.cfg",
+    "evals/verification/workflow/Obligation.tla",
+    "evals/verification/workflow/Obligation.cfg",
+    "evals/verification/workflow/ObligationBroken.cfg",
+    "evals/verification/workflow/Obligation.lean",
     "evals/verification/workflow/Workflow.cfg",
     "evals/verification/workflow/Workflow.lean",
     "evals/verification/workflow/Workflow.tla",
@@ -127,10 +131,14 @@
         "Readiness.lean",
         "Scaffold.tlc",
         "Scaffold.lean",
+        "Obligation.tlc",
+        "Obligation.lean",
         "Workflow.tlc",
         "Workflow.lean"
       ],
       "detail_checks": {
+        "Obligation.lean": {"path": ["Obligation.lean"], "equals": "'Obligation.consistent' does not depend on any axioms"},
+        "Obligation.tlc": {"path": ["Obligation.tlc"], "equals": 9},
         "EvalEvidence.tlc": {"path": ["EvalEvidence.tlc"], "equals": 16},
         "EvalEvidence.lean": {"path": ["EvalEvidence.lean"], "equals": "'EvalEvidence.evidence_gate_safe' depends on axioms: [propext]"},
         "Readiness.tlc": {"path": ["Readiness.tlc"], "equals": 96},
@@ -140,7 +148,7 @@
         "Workflow.tlc": {"path": ["Workflow.tlc"], "equals": 12},
         "Workflow.lean": {"path": ["Workflow.lean"], "equals": "'Workflow.current_reply' does not depend on any axioms\n'Workflow.write_guard' does not depend on any axioms"}
       },
-      "scope": "TLC checks four finite models. Lean checks the corresponding abstract properties."
+      "scope": "TLC checks the finite decision models. Lean checks the corresponding abstract properties."
     },
     "mutation": {
       "command": [
@@ -155,9 +163,12 @@
         "Readiness.lean",
         "Scaffold.tlc",
         "Scaffold.lean",
+        "Obligation.tlc",
+        "Obligation.lean",
         "Workflow.tlc",
         "Workflow.lean",
         "missing_invariant",
+        "ignored_refusal",
         "stale_inspection",
         "stale_reply",
         "ignored_write",
@@ -165,6 +176,9 @@
         "missing_gate"
       ],
       "detail_checks": {
+        "ignored_refusal": {"path": ["ignored_refusal"], "equals": "passed"},
+        "Obligation.lean": {"path": ["Obligation.lean"], "equals": "error: tactic 'decide' proved that the proposition\n  accept true true false"},
+        "Obligation.tlc": {"path": ["Obligation.tlc"], "equals": "accepted = TRUE | denied = TRUE"},
         "EvalEvidence.tlc": {"path": ["EvalEvidence.tlc"], "equals": "result = \"failed\" | badEdit = TRUE"},
         "EvalEvidence.lean": {"path": ["EvalEvidence.lean"], "equals": "error: unsolved goals\ncase edit"},
         "Readiness.tlc": {"path": ["Readiness.tlc"], "equals": "verdict = \"ready\" | checkFinding = TRUE"},

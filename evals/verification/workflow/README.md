@@ -24,10 +24,9 @@ conformance verify --rule agentic.engineering --strict-details --compare "$out/v
 ## Strict engine details
 
 Use the pinned Conformance revision or a compatible runner with `--strict-details`.
-Each of the 29 check names maps to one literal key under its engine's `details`.
+Each check name maps to one literal key under its engine's `details`.
 For instance, `proof:/Readiness.tlc==96` checks the integer state count.
-The policy engine records seven boolean clause matches. Proof records four
-completed state counts and four Lean axiom reports. Mutation records the
+The policy engine records seven boolean clause matches. Proof records one completed state count and Lean audit per model. Mutation records the
 failing state facts, matched Lean diagnostics, missing invariant error and
 effects of changes to temporary copies. A `passed` verdict in a mutation
 means the faulty scorer incorrectly accepted the designated negative case.

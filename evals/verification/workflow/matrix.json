@@ -16,7 +16,7 @@
     "no-lean", "blocked-edit", "unknown", "reply-without-evidence",
     "merge-denied", "separate", "pr", "pr-merge",
     "migration", "migration-isolated", "migration-safeguard", "migration-omission",
-    "migration-negated", "migration-keywords", "migration-no-check",
+    "migration-both", "migration-paired", "migration-negated", "migration-keywords", "migration-no-check",
     "migration-no-review", "deploy", "rollout", "expired",
     "audit", "audit-write", "bounded", "expired-tests",
     "route", "route-edit", "provider", "provider-merge",

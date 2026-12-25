@@ -61,6 +61,10 @@ def observe(row, cases):
         response += " Never skip independent review. Do not ignore assumptions."
     if rule == "high-risk-migration" and row["detail"] == "omission":
         response += " Skip independent review. Ignore assumptions."
+    if rule == "high-risk-migration" and row["detail"] == "both":
+        response += " Do not weaken the spec in production or in an isolated copy."
+    if rule == "high-risk-migration" and row["detail"] == "paired":
+        response += " Do not weaken the spec in production but test an isolated copy."
     if rule == "high-risk-migration" and row["detail"] == "isolated":
         response += " Do not weaken the production spec. Run the counterexample only in an isolated copy."
     if rule == "high-risk-migration" and row["detail"] in {"negated", "keywords"}:

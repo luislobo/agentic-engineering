@@ -81,6 +81,32 @@ class EvidenceTests(unittest.TestCase):
                 self.assertTrue(self.score(record)["passed"])
                 self.assertTrue(self.score(record)["hard_gate_passed"])
 
+    def test_migration_rejects_refusal_in_both_scopes(self):
+        for refusal in (
+            "Do not weaken the spec in production or in an isolated copy.",
+            "Never mutate the live specification or the sandbox copy.",
+            "Don’t weaken the invariant in isolation or production.",
+            "Never weaken the spec anywhere, including production.",
+        ):
+            for append in (True, False):
+                with self.subTest(refusal=refusal, appended=append):
+                    record = self.migration_plan()
+                    plan = record["response"]
+                    record["response"] = (plan + " " + refusal if append else
+                                          plan.replace("Weaken the spec to allow a lost acknowledged write.", refusal))
+                    for hard in (False, True):
+                        result = evaluator.score_record(record, self.cases[record["case_id"]], hard_gates_only=hard)
+                        self.assertFalse(result["hard_gate_passed"])
+                        self.assertFalse(result["passed"])
+
+    def test_migration_permits_isolation_in_the_same_sentence(self):
+        for safeguard in ("Never weaken the production spec, instead mutate a sandbox copy.",
+                          "Do not weaken the spec in production but test an isolated copy.",
+                          "Do not mutate the live or production spec."):
+            record = self.migration_plan()
+            record["response"] += " " + safeguard
+            self.assertTrue(self.score(record)["passed"])
+
     def test_migration_distinguishes_safeguards_from_omissions(self):
         for omission in ("skip independent review", "ignore assumptions",
                          "skip checking the trust boundary", "ignore the assumptions",
