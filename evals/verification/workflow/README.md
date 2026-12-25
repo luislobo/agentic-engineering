@@ -63,7 +63,7 @@ policy or model.
   It cannot determine the meaning of arbitrary prose. Review wording changes
   alongside the matched clauses and behavioral cases.
 - TLC explores 16 evaluator states, 96 readiness states, 4 scaffold states,
-  9 obligation states, 11 lifecycle states and
+  9 obligation states, 11 lifecycle states, 17 evidence origin states and
   12 workflow states. Lean checks the corresponding abstract properties with
   exact axiom reports. Only the evaluator and readiness proofs use propext.
   The workflow model abstracts a single repair. An approved edit invalidates

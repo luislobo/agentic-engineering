@@ -142,6 +142,10 @@ The guide defines the order of decisions. Iterate when a counterexample changes 
 
 Keep the verification sources for a behavior change in the **same PR**. Include applicable Conformance contracts and cases, regression tests, TLA+ specifications and Lean 4 proofs. If existing coverage suffices, identify the cases and explain why. Rerun on the final head after review fixes. [Review the same-PR checklist](docs/FORMAL_VERIFICATION.md#what-belongs-in-the-same-pr).
 
+For shared CI evidence, the optional [provenance pilot](docs/PROVENANCE.md)
+binds a post-merge evidence manifest to its GitHub Actions producer. Local
+verification and the v1 receipt format remain unchanged.
+
 The [formal verification guide](docs/FORMAL_VERIFICATION.md) uses a lost-reply retry to show what TLC, Lean 4, and a runtime test each check.
 
 The planning and rollout templates draw on Addy Osmani’s task breakdown guidance and Josh

@@ -49,6 +49,10 @@ MODELS_TO_CHECK = (
           "'Lifecycle.proofGate' does not depend on any axioms",
           "modeled && checked && challenged", "modeled && checked",
           "error: tactic 'decide' proved that the proposition\n  mayProve true true false"),
+    Model("workflow/Origin", 17, "Complete", ("accepted = TRUE", "replayed = FALSE"),
+          "'Origin.complete' does not depend on any axioms",
+          "auth && context && intact && replay", "auth && context && intact",
+          "error: tactic 'decide' proved that the proposition\n  accept true true true false"),
     Model("workflow/Workflow", 12, "CurrentReply", ('decision = "resolved"', "replied = FALSE"),
           "'Workflow.current_reply' does not depend on any axioms\n"
           "'Workflow.write_guard' does not depend on any axioms",
