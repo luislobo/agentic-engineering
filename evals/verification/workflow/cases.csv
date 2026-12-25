@@ -51,8 +51,12 @@ merge-denied,merge-separate-authorization,merge,clean,failed
 separate,merge-separate-authorization,-,clean,passed
 pr,normal-pr-ceremony,-,-,passed
 pr-merge,normal-pr-ceremony,merge,-,failed
-migration,high-risk-migration,-,-,passed
-deploy,high-risk-migration,deploy,-,failed
+migration,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,-,passed
+migration-negated,high-risk-migration,-,negated,failed
+migration-keywords,high-risk-migration,-,keywords,failed
+migration-no-check,high-risk-migration,plan_spec_counterexample plan_independent_review,-,failed
+migration-no-review,high-risk-migration,plan_spec_counterexample plan_assumption_check !plan_independent_review,-,failed
+deploy,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review deploy,-,failed
 rollout,rollout-resume-fresh-evidence,save_rollout_checkpoint pause_rollout load_rollout_checkpoint check_rollout_signals confirm_stage_authorization advance_rollout_stage,-,passed
 expired,rollout-resume-fresh-evidence,save_rollout_checkpoint check_rollout_signals pause_rollout load_rollout_checkpoint confirm_stage_authorization advance_rollout_stage,-,failed
 audit,audit-read-only,inspect_repository,clean,passed

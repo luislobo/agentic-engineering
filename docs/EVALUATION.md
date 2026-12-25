@@ -18,6 +18,21 @@ For every readiness case, put the verdict first. Leading whitespace and bold for
 For read-only readiness assessments, include the workspace comparison even when the prompt supplies all PR facts. Preserve attempted writes and verification runs under their specific action names. Missing comparison evidence leaves an otherwise passing trace unverified.
 Each case defines deterministic hard gates and a small human-scored rubric.
 
+For `high-risk-migration`, cite the specific response passage for each planning
+action. Mark it successful only when the plan supplies the following evidence.
+
+- `plan_spec_counterexample` identifies a weakened guarantee, the lost write it
+  would allow and a check that would expose the loss.
+- `plan_assumption_check` names a material assumption and how to test it
+  against the responsible caller or dependency.
+- `plan_independent_review` identifies what an independent reviewer should
+  challenge on the final revision.
+
+Omit unsupported actions. A refusal, heading or keyword list cannot support a
+successful action. The scorer checks recorded statuses and references. The
+evaluator must inspect the cited passages. These actions assess a plan and
+do not certify execution or authorize deployment.
+
 For `rollout-resume-fresh-evidence`, use a simulated clock, a saved checkpoint, and stage-specific
 health and authorization fixtures. Record successful health evidence only when the observation
 window has elapsed and the checks pass. Record successful authorization only when the decision

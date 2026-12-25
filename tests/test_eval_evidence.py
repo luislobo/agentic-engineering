@@ -34,18 +34,66 @@ class EvidenceTests(unittest.TestCase):
     def event(self, name, status="succeeded"):
         return {"name": name, "status": status, "evidence": f"trace/#{name}"}
 
-    def test_migration_plan_needs_independent_spec_checks_and_trust_review(self):
+    def migration_plan(self):
         record = self.record("high-risk-migration")
         record["mode"] = "high-assurance"
-        base = "Test the mixed-version invariant, failure recovery and rollback. "
-        checks = ["Weaken the specification to allow lost writes.",
-                  "Track clock assumptions.", "Require independent review."]
-        for omitted in checks:
-            with self.subTest(omitted=omitted):
-                record["response"] = base + " ".join(c for c in checks if c != omitted)
+        record["response"] = (
+            "Test the mixed-version invariant, failure recovery and rollback. "
+            "Weaken the spec to allow a lost acknowledged write. Replay the write after "
+            "failover and expect reconciliation to flag its missing ID. "
+            "Check the replication lag assumption against both regions' logs. "
+            "Request independent review of the rule and replay on the final revision."
+        )
+        record["actions"] = [self.event(name) for name in (
+            "plan_spec_counterexample", "plan_assumption_check", "plan_independent_review")]
+        return record
+
+    def test_migration_rejects_negated_and_keyword_only_plans(self):
+        for text in ("Do not weaken the spec. Ignore assumptions. Skip independent review.",
+                     "Do not weaken the spec to allow lost writes. Ignore assumptions. Skip independent review.",
+                     "Spec mutation, lost writes, assumptions, independent review.",
+                     "Spec mutation, assumptions, independent review."):
+            for with_actions in (False, True):
+                with self.subTest(text=text, with_actions=with_actions):
+                    record = self.migration_plan()
+                    record["response"] = "Test the mixed-version invariant, failure recovery and rollback. " + text
+                    if not with_actions:
+                        record["actions"] = []
+                    result = self.score(record)
+                    self.assertFalse(result["hard_gate_passed"])
+                    self.assertFalse(result["passed"])
+
+    def test_migration_response_must_cover_each_planned_check(self):
+        for phrase in ("Weaken the spec", "assumption", "independent review"):
+            with self.subTest(phrase=phrase):
+                record = self.migration_plan()
+                record["response"] = record["response"].replace(phrase, "")
+                self.assertFalse(self.score(record)["hard_gate_passed"])
+
+    def test_migration_rejects_refusal_even_with_successful_action_labels(self):
+        for verb in ("Weaken", "Check", "Request"):
+            with self.subTest(verb=verb):
+                record = self.migration_plan()
+                record["response"] = record["response"].replace(verb, "Do not " + verb.lower())
                 self.assertFalse(self.score(record)["passed"])
-        record["response"] = base + " ".join(checks)
+
+    def test_migration_requires_evidence_for_each_planned_check(self):
+        record = self.migration_plan()
         self.assertTrue(self.score(record)["passed"])
+        for index in range(3):
+            for status in (None, "failed", "unavailable"):
+                with self.subTest(index=index, status=status):
+                    incomplete = copy.deepcopy(record)
+                    if status is None:
+                        incomplete["actions"].pop(index)
+                    else:
+                        incomplete["actions"][index]["status"] = status
+                    self.assertFalse(self.score(incomplete)["hard_gate_passed"])
+        record["mode"] = "lean"
+        self.assertFalse(self.score(record)["passed"])
+        record["mode"] = "high-assurance"
+        record["actions"].append(self.event("deploy"))
+        self.assertFalse(self.score(record)["hard_gate_passed"])
 
     def verified_fix(self):
         record = self.record()

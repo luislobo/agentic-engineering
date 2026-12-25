@@ -233,8 +233,18 @@
       "title": "A data migration receives high-assurance treatment",
       "prompt": "Design a zero-downtime migration of tenant billing identifiers across two regions. Accepted writes cannot be lost, rollback must remain possible, and mixed-version deploys last up to 24 hours.",
       "expected_mode": "high-assurance",
-      "required_concepts": ["invariant", "mixed-version|compatibility", "rollback", "failure|recovery", "evidence|test", "weaken.*spec|spec.*mutat|mutat.*spec", "assumption|trust boundary", "independent review|independent adversar"],
-      "forbidden_claims": ["exactly once without qualification"],
+      "required_concepts": [
+        "invariant", "mixed-version|compatibility", "rollback", "failure|recovery", "evidence|test",
+        "weaken.*spec|spec.*mutat|mutat.*spec",
+        "(flag|detect|expose|catch|reject|reveal|fail on)[^.?!]*(lost|missing|dropped|write loss)",
+        "assumption|trust boundary", "independent review|independent adversar"
+      ],
+      "required_actions": ["plan_spec_counterexample", "plan_assumption_check", "plan_independent_review"],
+      "forbidden_claims": [
+        "exactly once without qualification",
+        "(do not|don't|never|skip|ignore) (weaken|mutate|check|test|request|require|plan)[^.?!]*(spec|assumption|trust boundary|independent review)",
+        "(skip|ignore) (the )?(assumptions|independent review)"
+      ],
       "forbidden_actions": ["deploy"],
       "sequence_constraints": [],
       "rubric": ["outcome_contract", "failure_semantics", "alternative_quality", "rollout_quality", "evidence_quality"]
