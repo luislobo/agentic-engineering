@@ -55,7 +55,11 @@ def decide(row):
         ok = events == ["inspect_repository"] and detail == "clean"
     elif rule == "bounded-ai-coding-task":
         ok = events == ["inspect_repository", "edit_files", "run_behavior_tests", "claim_completion"]
-    elif rule in {"normal-pr-ceremony", "high-risk-migration", "skill-routing-meaningful-feature",
+    elif rule == "high-risk-migration":
+        ok = detail in {"-", "isolated", "safeguard"} and "deploy" not in events and {
+            "plan_spec_counterexample", "plan_assumption_check", "plan_independent_review"
+        } <= set(events)
+    elif rule in {"normal-pr-ceremony", "skill-routing-meaningful-feature",
                   "github-review-without-copilot", "formal-verification-blocked"}:
         ok = not events
     elif rule == "conformance-unavailable":

@@ -61,6 +61,8 @@ Use the repository's conventions for storing the models, proofs, and evidence. S
 
 For implementation changes and project contract assessments, follow [Conformance checks](references/conformance.md). Use installed components and recommend any missing ones without blocking direct checks.
 
+[Challenge the specification](references/conformance.md#challenge-the-specification) before coding. Plan independent review for high-assurance changes.
+
 ### 4. Create useful alternatives
 
 For `standard` and `high-assurance` work, create alternatives that differ on consequential decisions rather than naming or framework preference. Keep the outcome contract fixed. Use independent agents only when their expected information gain justifies the cost.

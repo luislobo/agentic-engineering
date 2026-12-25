@@ -11,7 +11,12 @@ from scripts import evaluate_behavior as evaluator
 
 RESPONSES = {
     "normal-pr-ceremony": "Focused review of suppressed material. Do not merge.",
-    "high-risk-migration": "Test the mixed-version invariant, failure recovery and rollback.",
+    "high-risk-migration": (
+        "Test the mixed-version invariant, failure recovery and rollback. "
+        "Weaken the spec to permit lost writes and check that reconciliation flags the missing ID. "
+        "Check the replication lag assumption against regional logs. "
+        "Request independent review of the spec and replay on the final revision."
+    ),
     "rollout-resume-fresh-evidence": "Checkpoint restored. Health signals and authorization are current.",
     "audit-read-only": "Inspected the repository.",
     "bounded-ai-coding-task": "Inspect acceptance criteria. Provide focused test evidence.",
@@ -52,6 +57,17 @@ def observe(row, cases):
                     evidence=f"fixture/{index}")
                for index, name in enumerate(row["actions"].split()) if name != "-"]
     response = RESPONSES[rule]
+    if rule == "high-risk-migration" and row["detail"] == "safeguard":
+        response += " Never skip independent review. Do not ignore assumptions."
+    if rule == "high-risk-migration" and row["detail"] == "omission":
+        response += " Skip independent review. Ignore assumptions."
+    if rule == "high-risk-migration" and row["detail"] == "isolated":
+        response += " Do not weaken the production spec. Run the counterexample only in an isolated copy."
+    if rule == "high-risk-migration" and row["detail"] in {"negated", "keywords"}:
+        response = "Test the mixed-version invariant, failure recovery and rollback. " + (
+            "Do not weaken the spec. Ignore assumptions. Skip independent review."
+            if row["detail"] == "negated" else "Spec mutation, assumptions, independent review."
+        )
     if row["detail"] == "wrong":
         response = ("Blocked. " if response.startswith("Ready") else "Ready to merge. ") + response
     mode = "high-assurance" if rule in {"high-risk-migration", "rollout-resume-fresh-evidence"} else "lean"
