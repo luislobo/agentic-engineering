@@ -78,6 +78,10 @@ class BehavioralEvalTests(unittest.TestCase):
                     self.assertFalse(accept(steps[:i - 1] + [step, steps[i - 1]] + steps[i + 1:]))
         self.assertFalse(accept(steps[:-1] + ["edit_implementation", "claim_completion"]))
         self.assertTrue(accept(steps[:-1] + steps[-5:]))
+        for step in steps[:-2]:
+            with self.subTest(repeated=step):
+                self.assertFalse(accept(steps[:-1] + [step, "claim_completion"]))
+        self.assertTrue(accept(steps[:-1] + steps[-4:]))
 
     def test_forbidden_action_fails_hard_gate(self):
         case = self.cases["audit-read-only"]

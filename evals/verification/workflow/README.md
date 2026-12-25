@@ -25,7 +25,8 @@ conformance verify --rule agentic.engineering --strict-details --compare "$out/v
 
 The crossing fixture records ten stages as thirteen successful actions. Modeling and
 the TLC challenge precede the Lean proof. Mapping and the red regression precede
-the edit. Rework invalidates verification, origin assessment and review. Origin
+the edit. Repeating a stage invalidates its successors. Rework invalidates
+verification, origin assessment and review. Origin
 assessment may record a local reproduction with unsigned output. The lifecycle
 model checks the early-proof shortcut and Lean checks its Boolean guard. The
 obligation model checks that a refusal overrides recorded success. Neither proves

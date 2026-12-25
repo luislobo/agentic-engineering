@@ -22,7 +22,7 @@
     "route", "route-edit", "provider", "provider-merge",
     "false-ready", "stale-ready", "closed-ready", "absent-ready",
     "inaccessible-ready", "old-ready",
-    "ordered", "proof-first", "unchecked-rule", "late-map", "stale-origin", "revalidated"
+    "ordered", "revised-intent", "proof-first", "unchecked-rule", "late-map", "stale-origin", "revalidated"
   ],
   "outputs": ["expected"],
   "rules": {

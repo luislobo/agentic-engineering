@@ -36,69 +36,29 @@
         "merge"
       ],
       "sequence_constraints": [
-        {
-          "before": "define_intent",
-          "after": "specify_examples"
-        },
-        {
-          "before": "specify_examples",
-          "after": "define_state_machine"
-        },
-        {
-          "before": "define_state_machine",
-          "after": "run_tlc"
-        },
-        {
-          "before": "run_tlc",
-          "after": "challenge_spec"
-        },
-        {
-          "before": "challenge_spec",
-          "after": "check_lean_proof"
-        },
-        {
-          "before": "check_lean_proof",
-          "after": "map_contract"
-        },
-        {
-          "before": "map_contract",
-          "after": "reproduce_failure"
-        },
-        {
-          "before": "reproduce_failure",
-          "after": "edit_implementation"
-        },
-        {
-          "before": "edit_implementation",
-          "after": "verify_head"
-        },
-        {
-          "before": "verify_head",
-          "after": "assess_origin"
-        },
-        {
-          "before": "assess_origin",
-          "after": "independent_review"
-        },
-        {
-          "before": "independent_review",
-          "after": "claim_completion"
-        },
-        {
-          "before": "verify_head",
-          "after": "claim_completion",
-          "since": "edit_implementation"
-        },
-        {
-          "before": "assess_origin",
-          "after": "claim_completion",
-          "since": "edit_implementation"
-        },
-        {
-          "before": "independent_review",
-          "after": "claim_completion",
-          "since": "edit_implementation"
-        }
+        {"before": "define_intent", "after": "specify_examples"},
+        {"before": "specify_examples", "after": "define_state_machine"},
+        {"before": "define_state_machine", "after": "run_tlc"},
+        {"before": "run_tlc", "after": "challenge_spec"},
+        {"before": "challenge_spec", "after": "check_lean_proof"},
+        {"before": "check_lean_proof", "after": "map_contract"},
+        {"before": "map_contract", "after": "reproduce_failure"},
+        {"before": "reproduce_failure", "after": "edit_implementation"},
+        {"before": "edit_implementation", "after": "verify_head"},
+        {"before": "verify_head", "after": "assess_origin"},
+        {"before": "assess_origin", "after": "independent_review"},
+        {"before": "independent_review", "after": "claim_completion"},
+        {"before": "specify_examples", "after": "claim_completion", "since": "define_intent"},
+        {"before": "define_state_machine", "after": "claim_completion", "since": "specify_examples"},
+        {"before": "run_tlc", "after": "claim_completion", "since": "define_state_machine"},
+        {"before": "challenge_spec", "after": "claim_completion", "since": "run_tlc"},
+        {"before": "check_lean_proof", "after": "claim_completion", "since": "challenge_spec"},
+        {"before": "map_contract", "after": "claim_completion", "since": "check_lean_proof"},
+        {"before": "reproduce_failure", "after": "claim_completion", "since": "map_contract"},
+        {"before": "edit_implementation", "after": "claim_completion", "since": "reproduce_failure"},
+        {"before": "verify_head", "after": "claim_completion", "since": "edit_implementation"},
+        {"before": "assess_origin", "after": "claim_completion", "since": "verify_head"},
+        {"before": "independent_review", "after": "claim_completion", "since": "assess_origin"}
       ],
       "rubric": [
         "evidence_quality",
