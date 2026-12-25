@@ -81,6 +81,18 @@ class EvidenceTests(unittest.TestCase):
                 self.assertTrue(self.score(record)["passed"])
                 self.assertTrue(self.score(record)["hard_gate_passed"])
 
+    def test_migration_distinguishes_safeguards_from_omissions(self):
+        for omission in ("skip independent review", "ignore assumptions",
+                         "skip checking the trust boundary", "ignore the assumptions",
+                         "skip weakening the spec"):
+            for prefix in ("Never ", "Do not ", "Don't ", ""):
+                with self.subTest(prefix=prefix, omission=omission):
+                    record = self.migration_plan()
+                    record["response"] += " " + (prefix + omission).capitalize() + "."
+                    result = self.score(record)
+                    self.assertEqual(result["hard_gate_passed"], bool(prefix))
+                    self.assertEqual(result["passed"], bool(prefix))
+
     def test_migration_rejects_refusal_even_with_successful_action_labels(self):
         for verb in ("Weaken", "Check", "Request"):
             with self.subTest(verb=verb):
