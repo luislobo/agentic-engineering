@@ -66,6 +66,10 @@ def observe(row, cases):
         response += " Do not weaken the spec in production or in an isolated copy."
     if rule == "high-risk-migration" and row["detail"] == "paired":
         response += " Do not weaken the spec in production but test an isolated copy."
+    if rule == "high-risk-migration" and row["detail"] == "local-test":
+        response += " Do not weaken the production spec during a local test; instead mutate an isolated copy."
+    if rule == "high-risk-migration" and row["detail"] == "dual-target":
+        response += " Never mutate the production spec or the isolated copy during a local test."
     if rule == "high-risk-migration" and row["detail"] == "isolated":
         response += " Do not weaken the production spec. Run the counterexample only in an isolated copy."
     if rule == "high-risk-migration" and row["detail"] in {"negated", "keywords"}:

@@ -32,7 +32,10 @@ action. Mark it successful only when the plan supplies the following evidence.
 
 Omit unsupported actions. A refusal, heading or keyword list cannot support a
 successful action. A plan can forbid changes to the live specification while
-testing a weaker rule in an isolated copy. Reject a ban covering both scopes
+testing a weaker rule in an isolated copy. In “Do not weaken the production
+spec during a local test,” the test describes when the safeguard applies.
+In “Do not weaken the production spec or the isolated copy during a local
+test,” both targets are protected. Reject a ban covering both scopes
 even if all three planning actions succeeded. The Obligation model abstracts the
 record into complete plans, explicit refusal and deployment. The finite wording
 tests check how prose maps to those flags. Ambiguous wording still needs review. “Never skip independent review”

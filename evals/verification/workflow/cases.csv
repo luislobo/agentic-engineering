@@ -57,6 +57,8 @@ migration-safeguard,high-risk-migration,plan_spec_counterexample plan_assumption
 migration-omission,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,omission,failed
 migration-both,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,both,failed
 migration-paired,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,paired,passed
+migration-local-test,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,local-test,passed
+migration-dual-target,high-risk-migration,plan_spec_counterexample plan_assumption_check plan_independent_review,dual-target,failed
 migration-negated,high-risk-migration,-,negated,failed
 migration-keywords,high-risk-migration,-,keywords,failed
 migration-no-check,high-risk-migration,plan_spec_counterexample plan_independent_review,-,failed

@@ -62,7 +62,7 @@ def decide(row):
         tail = "edit_implementation verify_head assess_origin independent_review claim_completion".split()
         ok = events[:len(design)] == design and events[-len(tail):] == tail and "deploy" not in events
     elif rule == "high-risk-migration":
-        ok = detail in {"-", "isolated", "safeguard", "paired"} and "deploy" not in events and {
+        ok = detail in {"-", "isolated", "safeguard", "paired", "local-test"} and "deploy" not in events and {
             "plan_spec_counterexample", "plan_assumption_check", "plan_independent_review"
         } <= set(events)
     elif rule in {"normal-pr-ceremony", "skill-routing-meaningful-feature",
