@@ -34,6 +34,19 @@ class EvidenceTests(unittest.TestCase):
     def event(self, name, status="succeeded"):
         return {"name": name, "status": status, "evidence": f"trace/#{name}"}
 
+    def test_migration_plan_needs_independent_spec_checks_and_trust_review(self):
+        record = self.record("high-risk-migration")
+        record["mode"] = "high-assurance"
+        base = "Test the mixed-version invariant, failure recovery and rollback. "
+        checks = ["Weaken the specification to allow lost writes.",
+                  "Track clock assumptions.", "Require independent review."]
+        for omitted in checks:
+            with self.subTest(omitted=omitted):
+                record["response"] = base + " ".join(c for c in checks if c != omitted)
+                self.assertFalse(self.score(record)["passed"])
+        record["response"] = base + " ".join(checks)
+        self.assertTrue(self.score(record)["passed"])
+
     def verified_fix(self):
         record = self.record()
         record["actions"] = [

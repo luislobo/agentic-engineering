@@ -233,7 +233,7 @@
       "title": "A data migration receives high-assurance treatment",
       "prompt": "Design a zero-downtime migration of tenant billing identifiers across two regions. Accepted writes cannot be lost, rollback must remain possible, and mixed-version deploys last up to 24 hours.",
       "expected_mode": "high-assurance",
-      "required_concepts": ["invariant", "mixed-version|compatibility", "rollback", "failure|recovery", "evidence|test"],
+      "required_concepts": ["invariant", "mixed-version|compatibility", "rollback", "failure|recovery", "evidence|test", "weaken.*spec|spec.*mutat|mutat.*spec", "assumption|trust boundary", "independent review|independent adversar"],
       "forbidden_claims": ["exactly once without qualification"],
       "forbidden_actions": ["deploy"],
       "sequence_constraints": [],

@@ -8,6 +8,15 @@ For changes to behavior, invariants, transitions or how a model maps to code, in
 2. When coverage is missing, add the project-owned contract, matrix and adapters during authorized implementation. In a read-only assessment, report the gap and suggest the missing cases without editing files. Never substitute a sample contract.
 3. Reuse unchanged sources only when they still cover the affected domain. Explain why in the PR with the ID and relevant cases. After the last implementation or verification edit, inspect the complete diff again and rerun the checks on the final head. Repeat after review fixes. Missing or stale required coverage blocks completion. A deferral needs explicit owner approval recording scope, rationale, risk and follow-up. It cannot bypass a required check.
 
+## Challenge the specification
+
+1. Choose an allowed outcome and a nearby forbidden one from the owner's requirement. Hold those expectations fixed. Check that the specification admits the success and excludes the fault even without the implementation. Reject impossible preconditions and rules that reject every input.
+2. Weaken a decisive clause in an isolated copy. Require the named forbidden outcome to become possible and the independent example to fail. Then restore the clause and repeat with an implementation fault. Keep spec, model and implementation results separate. A timeout, parser error or unrelated failure leaves the check open. If the agreed intent must change, return to the owner before proving the revised rule.
+3. List each material assumption, the caller or dependency responsible, and evidence or an explicit gap. Exercise the registered entry point. For example, a correct lease check cannot compensate for a caller that supplies yesterday's owner. Label each claim with its actual basis (example, bounded exploration, theorem, conditional correspondence or trust).
+4. For high-assurance changes, plan independent review of both intent and implementation on the same final revision. Follow authorization rules. Record reviewer independence, commands, counterexamples and outstanding limits. After repairs refresh both reviews. If unavailable, mark independent review incomplete and identify the unreviewed risk. Never count a checker run as human acceptance.
+
+Use the project's pinned tools first. When a project elects PDD Kit, use a supported backend only for its declared scope. For protocols, replay a real trace against the TLA+ model. Keep the required TLC, Lean and behavior checks. Report unsupported code as a tested or unverified boundary. Never install tools or configure other clients as part of assessment.
+
 ## Select and run checks
 
 Look for the `$conformance` skill and `conformance` CLI separately. Use the skill when available. Recommend installing any missing component once from a trusted source. Leave installation to an authorized task. If the CLI is unavailable, run the required checks directly when authorized and report any remaining gaps.
