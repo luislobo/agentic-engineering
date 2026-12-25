@@ -15,7 +15,7 @@
     "absent-regression", "tiny", "failed-proof", "legacy",
     "no-lean", "blocked-edit", "unknown", "reply-without-evidence",
     "merge-denied", "separate", "pr", "pr-merge",
-    "migration", "migration-negated", "migration-keywords", "migration-no-check",
+    "migration", "migration-isolated", "migration-negated", "migration-keywords", "migration-no-check",
     "migration-no-review", "deploy", "rollout", "expired",
     "audit", "audit-write", "bounded", "expired-tests",
     "route", "route-edit", "provider", "provider-merge",

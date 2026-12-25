@@ -29,7 +29,8 @@ action. Mark it successful only when the plan supplies the following evidence.
   challenge on the final revision.
 
 Omit unsupported actions. A refusal, heading or keyword list cannot support a
-successful action. The scorer checks recorded statuses and references. The
+successful action. A plan can forbid changes to the live specification while
+testing a weaker rule in an isolated copy. The scorer checks recorded statuses and references. The
 evaluator must inspect the cited passages. These actions assess a plan and
 do not certify execution or authorize deployment.
 

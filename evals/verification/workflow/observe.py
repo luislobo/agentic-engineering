@@ -57,6 +57,8 @@ def observe(row, cases):
                     evidence=f"fixture/{index}")
                for index, name in enumerate(row["actions"].split()) if name != "-"]
     response = RESPONSES[rule]
+    if rule == "high-risk-migration" and row["detail"] == "isolated":
+        response += " Do not weaken the production spec. Run the counterexample only in an isolated copy."
     if rule == "high-risk-migration" and row["detail"] in {"negated", "keywords"}:
         response = "Test the mixed-version invariant, failure recovery and rollback. " + (
             "Do not weaken the spec. Ignore assumptions. Skip independent review."

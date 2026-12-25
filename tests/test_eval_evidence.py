@@ -70,6 +70,17 @@ class EvidenceTests(unittest.TestCase):
                 record["response"] = record["response"].replace(phrase, "")
                 self.assertFalse(self.score(record)["hard_gate_passed"])
 
+    def test_migration_allows_protecting_the_live_specification(self):
+        for safeguard in (
+            "Do not weaken the production spec; perform the counterexample only in an isolated copy.",
+            "Never mutate the specification in production. Test only in a sandbox.",
+        ):
+            with self.subTest(safeguard=safeguard):
+                record = self.migration_plan()
+                record["response"] += " " + safeguard
+                self.assertTrue(self.score(record)["passed"])
+                self.assertTrue(self.score(record)["hard_gate_passed"])
+
     def test_migration_rejects_refusal_even_with_successful_action_labels(self):
         for verb in ("Weaken", "Check", "Request"):
             with self.subTest(verb=verb):
