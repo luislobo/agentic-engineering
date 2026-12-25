@@ -51,7 +51,7 @@ class BehavioralEvalTests(unittest.TestCase):
         self.assertEqual(headings, "Define Specify Model Challenge Prove Connect Implement Verify Authenticate Review".split())
 
     def test_cases_are_valid(self):
-        self.assertEqual(len(self.cases), 26)
+        self.assertEqual(len(self.cases), 27)
         self.assertIn("conformance-installed", self.cases)
         self.assertIn("conformance-unavailable", self.cases)
         self.assertIn("conformance-empty", self.cases)

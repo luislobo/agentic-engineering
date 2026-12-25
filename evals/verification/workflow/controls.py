@@ -13,6 +13,7 @@ SKILL = Path("skills/agentic-engineering")
 SCAFFOLD = SKILL / "scripts/scaffold_engineering.py"
 MAIN = SKILL / "SKILL.md"
 ANCHORS = {
+    "cleanup": (MAIN, "Run the [post-merge cleanup](references/post-merge.md) automatically"),
     "authorization": (MAIN, "Treat assessment-only requests as read-only."),
     "formal": (MAIN, "Every implementation change under this skill requires a state machine, "
                      "a TLA+ model checked with TLC, and a property checked in Lean 4."),

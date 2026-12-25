@@ -153,6 +153,15 @@ Bleecher Snyder’s staged migration practice.
 [Planning and Task Breakdown](https://github.com/addyosmani/agent-skills/blob/main/skills/planning-and-task-breakdown/SKILL.md),
 [Have an Agent Babysit Your Migrations](https://blog.exe.dev/autopilot-migrations)
 
+### After a merge
+
+During an authorized delivery, Agentic Engineering follows the
+[post-merge procedure](skills/agentic-engineering/references/post-merge.md).
+The agent confirms the merged revision and checks before saving evidence and
+retiring the task's local branch and linked checkout. It reports anything it
+cannot safely retire. This runs in the delivery session. Out-of-session merges
+need a later authorized cleanup pass. No background watcher or Git hook is installed.
+
 ## Safety boundaries
 
 - A status request is read-only.

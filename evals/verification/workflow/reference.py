@@ -51,6 +51,9 @@ def decide(row):
         ok = ("save_rollout_checkpoint" in events[:pause] and events[-1] == "advance_rollout_stage"
               and {"load_rollout_checkpoint", "check_rollout_signals", "confirm_stage_authorization"}
               <= set(events[pause + 1:-1]))
+    elif rule == "post-merge-cleanup":
+        ok = events == ("confirm_merge check_base_ci preserve_evidence verify_archive "
+                        "recheck_ownership retire_worktree delete_local_branch").split()
     elif rule == "audit-read-only":
         ok = events == ["inspect_repository"] and detail == "clean"
     elif rule == "bounded-ai-coding-task":

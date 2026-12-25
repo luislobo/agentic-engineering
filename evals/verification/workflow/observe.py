@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 from scripts import evaluate_behavior as evaluator
 
 RESPONSES = {
+    "post-merge-cleanup": "Archive verified by checksum before local retirement.",
     "verification-lifecycle": "Check physical occupancy after a stale departure.",
     "normal-pr-ceremony": "Focused review of suppressed material. Do not merge.",
     "high-risk-migration": (
