@@ -58,6 +58,7 @@
     "tests/test_evals.py",
     "tests/test_workflow_details.py",
     "tests/test_scaffold_engineering.py",
+    "skills/pr-feedback-closure/SKILL.md",
     "skills/pr-feedback-closure/references/lifecycle.md",
     "skills/pr-readiness/references/merge-readiness.md",
     "skills/agentic-engineering/SKILL.md",

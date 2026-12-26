@@ -3,9 +3,17 @@
 GitHub Copilot is optional. The review lifecycle selects the authenticated capability available
 for the repository; it does not require every project to buy or enable the same coding agent.
 
-## Capability order
+## Review method
 
-1. Use the configured connected coding agent for structured GitHub review.
+Start with the repository policy. When it calls for an independent read-only subagent,
+provide the exact base and head, acceptance criteria and test scope. Record the verdict
+and repeat after substantive changes. Do not send a hosted review request or wait on
+a timer. Report an unavailable reviewer. An existing automated comment is feedback to
+inspect and cannot replace the independent review or a required approval.
+
+## Capability order for GitHub evidence
+
+1. Use the configured connection to inspect existing GitHub records.
 2. Use an authenticated local checkout plus `gh` or GraphQL when the connected integration cannot
    expose required read-only evidence such as unresolved thread state or Actions logs.
 3. Rely on repository-required human approvals, branch protection, and CI for gates that no coding
@@ -124,7 +132,7 @@ agent review.
 - `pr-readiness` is read-only. It may inspect an existing Codex or other agent review, but it does
   not post `@codex review`, request reviewers, rerun checks, edit, reply, resolve, or merge.
 - `pr-feedback-closure` may request a fresh connected-agent review only when the user authorized
-  that review action and the integration is configured.
+  that review action, repository policy selects hosted review and the integration is configured.
 - Editing, pushing, replying, resolving, changing PR metadata, and rerunning checks each require
   authorization appropriate to the request.
 - Merge always requires a separate explicit request, even after a Ready verdict.

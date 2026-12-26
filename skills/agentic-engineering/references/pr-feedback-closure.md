@@ -123,11 +123,11 @@ Do not resolve an OWNER DECISION item, a failing fix, or a concern awaiting revi
 
 Fetch current thread state after replies and resolutions. Confirm zero unresolved threads or list each remaining blocker. Re-run affected checks when the final change can invalidate earlier evidence.
 
-When supported and authorized, request a fresh connected-agent review after the reviewed changes
-are available. For configured Codex Code Review, use `@codex review`; for another agent, use its
-documented GitHub review trigger. Copilot is optional. Treat the new review as new evidence, not
-as a ceremonial step. If no agent review integration is configured, rely on required human review,
-repository policy, and CI without pretending that an agent review occurred.
+Follow the repository's review method. When it selects a subagent, run one
+independent read-only reviewer on the exact base and head alongside verification.
+Record the verdict and repeat after substantive changes. Do not request a hosted
+AI review or wait on a timer. If unavailable, report the gap. Check existing
+discussions, required approvals and CI separately.
 
 ### 7. Report merge readiness
 
@@ -145,7 +145,7 @@ Before declaring the review cycle complete, verify:
 6. Replies remain in the original threads and reference checkable evidence.
 7. Thread and comment IDs were used for their correct purposes.
 8. Current unresolved-thread count was re-queried after mutations.
-9. Fresh review was requested when required, supported, and authorized.
+9. Required independent review was completed for the applicable revision.
 10. The readiness verdict reflects current checks, approvals, conflicts, draft state, threads, and repository policy.
 11. No merge occurred without separate authorization.
 
