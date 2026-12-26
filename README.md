@@ -81,7 +81,12 @@ Confirm installation with `copilot plugin list` and inspect loaded skills with `
 
 ### GitHub.com review integrations
 
-Use the review agent that is actually configured for the repository:
+Follow the repository's review policy first. For subagent review, run an independent
+read-only reviewer on the exact base and head alongside verification. Do not post a
+bot trigger or wait for a timer. Required checks and approvals still apply.
+
+The following options apply only when the repository uses hosted review and the
+review request is authorized.
 
 - **Codex:** connect the repository to Codex Cloud, enable Code Review, then comment
   `@codex review` on the pull request. Codex reads applicable `AGENTS.md` review rules and posts a

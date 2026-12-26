@@ -381,8 +381,11 @@ def validate_credits_and_docs() -> None:
     lifecycle = (SKILLS / "pr-feedback-closure/references/lifecycle.md").read_text(
         encoding="utf-8",
     )
-    require("@codex review" in lifecycle,
-            "PR feedback closure must document configured Codex review")
+    for text in (lifecycle, (SKILLS / "pr-feedback-closure/SKILL.md").read_text(encoding="utf-8")):
+        require("read-only reviewer" in text and "exact base and head" in text,
+                "PR feedback closure must honor independent subagent review")
+        require("@codex review" not in text,
+                "Keep provider-specific triggers in the optional integration guide")
     require("fresh Copilot review" not in lifecycle and "Copilot pass" not in lifecycle,
             "PR feedback closure must not require a Copilot-specific review")
     require("system-engineering workflow" not in lifecycle,
