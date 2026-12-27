@@ -3,6 +3,7 @@
   "id": "agentic.engineering",
   "matrix": "evals/verification/workflow/matrix.json",
   "rules": [
+    "post-merge-cleanup",
     "verification-lifecycle",
     "feedback-verification-refresh",
     "same-pr-reuse",
@@ -36,6 +37,13 @@
     "policy"
   ],
   "inputs": [
+    "tests/test_post_merge.py",
+    "skills/agentic-engineering/scripts/post_merge.py",
+    "skills/agentic-engineering/references/post-merge.md",
+    "evals/verification/workflow/Cleanup.cfg",
+    "evals/verification/workflow/Cleanup.lean",
+    "evals/verification/workflow/Cleanup.tla",
+    "evals/verification/workflow/CleanupBroken.cfg",
     "skills/agentic-engineering/references/modeling.md",
     "skills/formal-verification/SKILL.md",
     "skills/formal-verification/references/modeling.md",
@@ -125,6 +133,7 @@
         "evals/verification/workflow/controls.py"
       ],
       "checks": [
+        "cleanup",
         "authorization",
         "formal",
         "same_pr",
@@ -134,6 +143,7 @@
         "merge"
       ],
       "detail_checks": {
+        "cleanup": {"path": ["cleanup"], "equals": true},
         "authorization": {"path": ["authorization"], "equals": true},
         "formal": {"path": ["formal"], "equals": true},
         "same_pr": {"path": ["same_pr"], "equals": true},
@@ -161,12 +171,16 @@
         "Obligation.lean",
         "Lifecycle.tlc",
         "Lifecycle.lean",
+        "Cleanup.tlc",
+        "Cleanup.lean",
         "Origin.tlc",
         "Origin.lean",
         "Workflow.tlc",
         "Workflow.lean"
       ],
       "detail_checks": {
+        "Cleanup.tlc": {"path": ["Cleanup.tlc"], "equals": 10},
+        "Cleanup.lean": {"path": ["Cleanup.lean"], "equals": "'Cleanup.evidenceFirst' does not depend on any axioms"},
         "Origin.lean": {"path": ["Origin.lean"], "equals": "'Origin.complete' does not depend on any axioms"},
         "Origin.tlc": {"path": ["Origin.tlc"], "equals": 17},
         "Lifecycle.lean": {"path": ["Lifecycle.lean"], "equals": "'Lifecycle.proofGate' does not depend on any axioms"},
@@ -201,6 +215,8 @@
         "Obligation.lean",
         "Lifecycle.tlc",
         "Lifecycle.lean",
+        "Cleanup.tlc",
+        "Cleanup.lean",
         "Origin.tlc",
         "Origin.lean",
         "Workflow.tlc",
@@ -214,6 +230,8 @@
         "missing_gate"
       ],
       "detail_checks": {
+        "Cleanup.tlc": {"path": ["Cleanup.tlc"], "equals": "phase = 4 | verified = FALSE"},
+        "Cleanup.lean": {"path": ["Cleanup.lean"], "equals": "error: tactic 'decide' proved that the proposition\n  retire true false true"},
         "Origin.lean": {"path": ["Origin.lean"], "equals": "error: tactic 'decide' proved that the proposition\n  accept true true true false"},
         "Origin.tlc": {"path": ["Origin.tlc"], "equals": "accepted = TRUE | replayed = FALSE"},
         "Lifecycle.lean": {"path": ["Lifecycle.lean"], "equals": "error: tactic 'decide' proved that the proposition\n  mayProve true true false"},

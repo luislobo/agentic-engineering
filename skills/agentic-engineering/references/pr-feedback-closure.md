@@ -153,6 +153,15 @@ Before declaring the review cycle complete, verify:
 10. The readiness verdict reflects current checks, approvals, conflicts, draft state, threads, and repository policy.
 11. No merge occurred without separate authorization.
 
+## Handoff after merge
+
+A review ends with the verdict. If delivery was separately authorized and the host confirms
+the merge, continue the owning workflow's local cleanup. Confirm required checks and
+exclusive use, preserve verification evidence outside the checkout and verify the copies
+before retiring the matching worktree and local branch. Keep ambiguous or unpublished
+work. Report the retained evidence and any outstanding cleanup. Status and feedback
+requests alone never trigger cleanup.
+
 ## Relationship to the other perspectives
 
 - The `agentic-engineering` workflow determines whether feedback exposes a missing requirement, invariant, or architectural decision.

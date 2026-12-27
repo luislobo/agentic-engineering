@@ -90,6 +90,8 @@ For high assurance seek independent review of intent and implementation on the f
 
 Define monitoring, abort signals, rollback and ownership. Ensure the owner can explain the invariants, tradeoffs, failure behavior, evidence and residual risk.
 
+Run the [post-merge cleanup](references/post-merge.md) automatically after every confirmed merge in an authorized delivery. Preserve and verify evidence first. Retire only the task's eligible local worktree and branch. Report holds and the archive path. Status and readiness checks stay read-only.
+
 ## Completion
 
 Before calling work complete, confirm:
