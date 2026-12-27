@@ -125,7 +125,11 @@ Fetch current thread state after replies and resolutions. Confirm zero unresolve
 
 Follow the repository's review method. When it selects a subagent, run one
 independent read-only reviewer on the exact base and head alongside verification.
-Record the verdict and repeat after substantive changes. Do not request a hosted
+For behavior changes, require the reviewer to challenge the acceptance criteria
+and added complexity. Could the tests pass while the actual path loses, duplicates
+or adds a business effect? Have the reviewer check observed counts under relevant
+failure, retry, concurrency and restart conditions.
+Record the verdict and evidence gaps and repeat after substantive changes. Do not request a hosted
 AI review or wait on a timer. If unavailable, report the gap. Check existing
 discussions, required approvals and CI separately.
 
