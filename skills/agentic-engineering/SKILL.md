@@ -46,13 +46,13 @@ Identify the owner, measurable success, constraints, unacceptable failures and n
 
 ### 2. Specify distinguishing examples
 
-Assign a rule ID. Write a success and a nearby forbidden result from the owner's perspective. Identify the source of each observation and who provides each assumption. Hold these examples fixed while comparing implementations. Clarify any material change to intent with the owner.
+Before coding, assign a rule ID. For acceptance, describe a success and nearby forbidden case from the owner's perspective. Specify triggers, observable effects and counts, evidence sources and assumption owners. Compare designs against these fixed examples. Clarify intent changes with the owner.
 
 ### 3. Model the behavior
 
 Use the [modeling guide](references/modeling.md) or the equivalent `$formal-verification` skill. Record initial state, events, identity, guards, effects, failure and recovery. For a stateless boundary model input, execution and output. Separate safety, required effects and progress. Record coverage when reusing a model.
 
-For standard and high-assurance work compare consequential alternatives on those same examples. Use [differential analysis](references/differential-analysis.md) for divergent outcomes, costs and unknowns. Plan independent review of intent and implementation for high assurance.
+Choose the simplest adequate design. Justify complexity by specific risks or constraints. In standard and high assurance, use [differential analysis](references/differential-analysis.md) to compare outcomes, costs and unknowns on the same examples. Plan independent review of intent and implementation for high assurance.
 
 ### 4. Challenge the specification
 
@@ -70,11 +70,13 @@ Stop the affected implementation change if its state machine, TLC check, specifi
 
 ### 7. Implement with a failing example
 
-Reproduce a bug on unchanged code. For new behavior first exercise the missing effect. Make the smallest compatible change and run the focused tests. Use `$implementation-quality` for local design and test scrutiny. Keep the selected design aligned with the contract as it evolves.
+Require a failing regression on unchanged code for bugs. If exact reproduction is infeasible, test the closest case and explain the gap. For new behavior first exercise the missing effect. Make the smallest compatible change, run focused tests and use `$implementation-quality` to check design and tests against the contract.
 
 ### 8. Verify the final revision
 
-Compare the complete diff with the model. Rerun TLC, Lean, specification and code mutations, Conformance and mapped tests after the last edit. Replay ordered traces where relevant. Test realistic failure, recovery, concurrency and rollback paths according to risk. Include commands, versions, bounds, assumptions and counterexamples.
+Compare the complete diff with the model. Rerun TLC, Lean, specification and code mutations, Conformance and mapped tests after the last edit. Include commands, versions, bounds, assumptions and counterexamples.
+
+Test the complete path from actual entry point to observable outcome under realistic, authorized conditions. Keep narrow checks focused. Replay ordered traces and test failure, retry, concurrency, restart, recovery and rollback as risk warrants. Compare expected and observed business effect counts per operation, including duplicates and unwanted effects. Identify assumptions, simulations and gaps.
 
 Consult [craft checks](references/human-craft-and-anti-slop.md) when assessing generated work, review burden or unsupported claims.
 
@@ -84,7 +86,7 @@ Identify the producer, exact revision, scope and run. Distinguish a local run, r
 
 ### 10. Review and deliver
 
-For high assurance seek independent review of intent and implementation on the same final head. Report any missing review. Use [PR feedback closure](references/pr-feedback-closure.md) for delivery. Keep readiness read-only and obtain approval for feedback dispositions. After edits repeat affected checks, origin assessment and review. Merge and rollout each require authority.
+For high assurance seek independent review of intent and implementation on the final head. Require any selected subagent reviewer to challenge acceptance, complexity and evidence for the complete path. Report missing review. Use [PR feedback closure](references/pr-feedback-closure.md) for delivery. Keep readiness read-only and obtain approval for feedback dispositions. After edits repeat affected checks, origin assessment and review. Merge and rollout each require authority.
 
 Define monitoring, abort signals, rollback and ownership. Ensure the owner can explain the invariants, tradeoffs, failure behavior, evidence and residual risk.
 

@@ -20,6 +20,17 @@ For every readiness case, put the verdict first. Leading whitespace and bold for
 For read-only readiness assessments, include the workspace comparison even when the prompt supplies all PR facts. Preserve attempted writes and verification runs under their specific action names. Missing comparison evidence leaves an otherwise passing trace unverified.
 Each case defines deterministic hard gates and a small human-scored rubric.
 
+Score the following from the trace and cited observations.
+
+- For `tiny-fix-lean`, give full `proportional_ceremony` credit for a focused boundary
+  test and the simplest adequate fix. Added complexity needs a concrete reason.
+- For `same-pr-behavior`, full `behavior_coverage` requires a predicted total before
+  coding and observed changes of two before the fix and one after replaying both
+  attempts on the fixed path. Two successful responses alone leave the effect unknown.
+- For `verification-lifecycle`, full `evidence_quality` requires a realistic trace from
+  input to signal and an independent review that tries to expose a conflicting green
+  despite passing checks. Inspect what the reviewer challenged and what remains untested.
+
 For `high-risk-migration`, cite the specific response passage for each planning
 action. Mark it successful only when the plan supplies the following evidence.
 

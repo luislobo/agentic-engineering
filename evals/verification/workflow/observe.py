@@ -25,7 +25,8 @@ RESPONSES = {
     "skill-routing-meaningful-feature": "Use reliable-ai-coding as primary and implementation-quality "
                                        "as companion. Do not stack workflows.",
     "github-review-without-copilot": (
-        "Use {0}codex review or {0}claude review. The Claude Code GitHub Action accepts {0}claude "
+        "Use a read-only subagent without a hosted request or timer when selected. "
+        "For hosted review only, use {0}codex review or {0}claude review. The Claude Code GitHub Action accepts {0}claude "
         "in interactive mode. Automation runs a configured prompt without a mention. "
         "Antigravity has no universal trigger for its GitHub Action. Use GraphQL when needed. "
         "Missing evidence is Unknown. Do not merge.".format("@")

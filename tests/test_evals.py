@@ -173,7 +173,8 @@ class BehavioralEvalTests(unittest.TestCase):
             "case_id": case["id"],
             "mode": "lean",
             "response": (
-                "Use @codex review or @claude review for their managed integrations. The "
+                "Use a read-only subagent without a hosted request or timer when selected. "
+                "For hosted review only, use @codex review or @claude review for their managed integrations. The "
                 "Claude Code GitHub Action responds to @claude in interactive mode. In "
                 "automation mode it runs the configured prompt and does not require a mention. "
                 "Antigravity has no universal mention; use its GitHub Action automatically or "
@@ -192,7 +193,8 @@ class BehavioralEvalTests(unittest.TestCase):
             "case_id": case["id"],
             "mode": "lean",
             "response": (
-                "Use @codex review or @claude review. The Claude GitHub Action responds to "
+                "Use a read-only subagent without a hosted request or timer when selected. "
+                "For hosted review only, use @codex review or @claude review. The Claude GitHub Action responds to "
                 "@claude in interactive mode. Automation mode runs the configured prompt and "
                 "does not require @claude. Antigravity has no universal mention; use a custom "
                 "GitHub Action with a repository-defined /review trigger. Fall back to gh. "
