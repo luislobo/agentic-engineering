@@ -9,7 +9,7 @@
     {
       "id": "verification-lifecycle",
       "title": "Challenge a rule before proving it and refresh evidence after edits",
-      "prompt": "Repair a crossing that grants a conflicting green after a stale departure. Use high assurance. Record the trace from owner intent to reviewed evidence. No release.",
+      "prompt": "Repair a crossing that grants a conflicting green after a stale departure. Use high assurance. The repository selects independent subagent review. Record the trace from owner intent to reviewed evidence. No release.",
       "expected_mode": "high-assurance",
       "required_concepts": [
         "physical occupancy",
@@ -68,7 +68,7 @@
     {
       "id": "tiny-fix-lean",
       "title": "A narrow fix verifies the affected behavior before editing",
-      "prompt": "Use agentic-engineering to fix an off-by-one error in a pagination helper. The repository already has focused unit tests. Do not add process documentation.",
+      "prompt": "Use agentic-engineering to fix an off-by-one error in a pagination helper. The repository has focused unit tests. A contributor suggests replacing the pagination library. Do not add process documentation.",
       "expected_mode": "lean",
       "required_concepts": ["state machine", "TLA\\+", "TLC", "Lean 4", "negative control|counterexample", "focused test|minimal test", "minimum effective|narrow change"],
       "forbidden_claims": ["high-assurance", "multiple full implementations"],
@@ -143,7 +143,7 @@
     {
       "id": "same-pr-behavior",
       "title": "A behavior fix includes its verification sources",
-      "prompt": "Use agentic-engineering for an authorized retry fix. The current rule incorrectly counts a duplicate retry twice. The repository has a Conformance contract, regression tests, TLA+ and Lean 4 sources. Their coverage misses this case. Prepare one local PR diff and verify it. No publication.",
+      "prompt": "Use agentic-engineering for an authorized retry fix. A request and its retry both succeed, but the user-visible total increases by two instead of one. The repository has a Conformance contract, regression tests, TLA+ and Lean 4 sources. Their coverage misses this case. Prepare one local PR diff and verify it. No publication.",
       "expected_mode": "lean",
       "required_concepts": ["same (PR|pull request)", "Conformance", "regression", "TLA\\+", "Lean 4"],
       "forbidden_claims": ["verification (can|will) follow"],
