@@ -6,6 +6,30 @@ request stays read-only. With standing authority for local cleanup, proceed with
 another prompt. Otherwise report the proposed actions and the missing authority.
 Keep repository-specific retention and worktree policies in force.
 
+## Verify task delivery
+
+Use this check for every task that changes files, including local-only work.
+Compare with the starting inventory and coordinate ownership with other agents.
+Include the primary checkout and worktrees used for planning, review and evidence.
+
+1. **Files.** Run `git status --short --untracked-files=all` and inspect both
+   `git diff` and `git diff --cached`. Check relevant ignored outputs separately.
+   Account for task notes, handoffs and edits made after the last commit.
+2. **Commits.** Check each task branch against its intended destination. For
+   authorized remote delivery, refresh the specific ref and inspect
+   `git log --oneline <destination>..<task-tip>`. Check branches without upstreams
+   too. For squash or rebase, compare the approved changes with the actual landed
+   result. A clean checkout or a merged PR alone cannot establish delivery.
+3. **Resolve gaps.** Put known records in the original change before review.
+   Use the project's agreed location for later evidence and verify it there.
+   A private backup protects data but does not publish it. For local-only work,
+   confirm the requested local output and report its location. If ownership,
+   authority or verification is missing, preserve the work and report the hold.
+   Never stage, stash, revert or publish unrelated changes to make status clean.
+
+Repeat affected checks after further writes. Record each task branch and
+destination before retiring it. Recheck retained checkouts before finishing.
+
 ## Establish the facts
 
 1. Capture the task's exact repository, PR, base, head branch, full head ID and

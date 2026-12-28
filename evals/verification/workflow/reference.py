@@ -53,7 +53,8 @@ def decide(row):
               <= set(events[pause + 1:-1]))
     elif rule == "post-merge-cleanup":
         ok = events == ("confirm_merge check_base_ci preserve_evidence verify_archive "
-                        "recheck_ownership retire_worktree delete_local_branch").split()
+                        "verify_task_files verify_task_commits recheck_ownership "
+                        "retire_worktree delete_local_branch").split()
     elif rule == "audit-read-only":
         ok = events == ["inspect_repository"] and detail == "clean"
     elif rule == "bounded-ai-coding-task":

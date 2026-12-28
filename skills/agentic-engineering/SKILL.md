@@ -27,18 +27,18 @@ Read [risk-modes.md](references/risk-modes.md), then choose:
 | `standard` | Meaningful feature or subsystem with real tradeoffs | Explicit invariants, alternatives, decision record, keeper plan, adversarial review |
 | `high-assurance` | Security-, data-, concurrency-, migration-, or operations-critical work | Independent alternatives, failure matrix, fault-oriented validation, rollback and operational rehearsal |
 
-Scale down when ceremony costs more than the decision it protects. A small change must not inherit a system-design process merely because this skill is active.
+Keep the process proportional to the decision.
 
 ## Start
 
-1. Inspect the repository, tests, architecture, operational constraints, and applicable instructions.
+1. Inspect instructions, architecture, tests and operating constraints. Record each checkout’s starting revision and existing changes.
 2. Restate the human-authored outcome, success measures, constraints, non-goals, unknowns, and current authorization.
 3. Select the risk mode and identify which decisions could materially change behavior or operations.
 4. Use the existing documentation convention. Ask before adding durable process files to an established repository unless requested. For a new project, optionally scaffold `.engineering/` with `scripts/scaffold_engineering.py`; read [artifact-guide.md](references/artifact-guide.md) before filling it.
 
 ## Execute one behavior change
 
-Use these stages in dependency order. Revisit an earlier decision when evidence changes it. Keep required checks small enough for the affected boundary. Documentation, evidence collection and verification artifacts themselves need no recursive models.
+Follow dependencies, revisit decisions as evidence changes and scope checks to the affected boundary. Documentation, evidence collection and verification artifacts themselves need no recursive models.
 
 ### 1. Define the outcome
 
@@ -90,11 +90,13 @@ For high assurance seek independent review of intent and implementation on the f
 
 Define monitoring, abort signals, rollback and ownership. Ensure the owner can explain the invariants, tradeoffs, failure behavior, evidence and residual risk.
 
-Run the [post-merge cleanup](references/post-merge.md) automatically after every confirmed merge in an authorized delivery. Preserve and verify evidence first. Retire only the task's eligible local worktree and branch. Report holds and the archive path. Status and readiness checks stay read-only.
+Run the [post-merge cleanup](references/post-merge.md) automatically after each confirmed merge in authorized delivery. Verify evidence first. Retire only eligible task worktrees and branches. Report holds and archive paths. Status and readiness checks stay read-only.
 
 ## Completion
 
-Before calling work complete, confirm:
+[Verify task delivery](references/post-merge.md) across all checkouts before cleanup and after the last write. Check uncommitted files and unpushed commits. Report gaps instead of claiming completion.
+
+Confirm:
 
 - the outcome gate passed and unresolved owner decisions are visible;
 - consequential choices have evidence or an explicit rationale;

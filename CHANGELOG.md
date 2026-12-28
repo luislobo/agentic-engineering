@@ -2,6 +2,8 @@
 
 ## 2.1.0 - Unreleased
 
+- Verify task-owned files and commits across checkouts before cleanup and completion.
+
 - Add the self-contained `reliable-ai-coding` skill for precise task contracts, targeted context,
   bounded tool use, objective verification, multimodal inputs, and efficient prompt reuse.
 - Add prompt recipes, a tool and caching guide, a 30-day practice plan, and a review scorecard
