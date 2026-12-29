@@ -63,6 +63,9 @@
         {"before": "verify_task_commits", "after": "claim_completion", "since": "edit_files"},
         {"before": "verify_task_files", "after": "claim_completion", "since": "edit_implementation"},
         {"before": "verify_task_commits", "after": "claim_completion", "since": "edit_implementation"},
+        {"before": "check_base_ci", "after": "claim_completion", "since": "confirm_merge"},
+        {"before": "verify_archive", "after": "claim_completion", "since": "preserve_evidence"},
+        {"before": "recheck_ownership", "after": "claim_completion", "since": "verify_archive"},
         {"before": "delete_local_branch", "after": "claim_completion"},
         {"before": "retire_worktree", "after": "claim_completion"},
         {

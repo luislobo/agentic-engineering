@@ -2,7 +2,8 @@
   "cwd": "matrix",
   "cases": "cases.csv",
   "sequence": [
-    "cleanup", "cleanup-skipped", "cleanup-dirty", "cleanup-unpushed", "cleanup-late",
+    "cleanup", "cleanup-reverified-archive", "cleanup-recopied", "cleanup-reconfirmed",
+    "cleanup-skipped", "cleanup-dirty", "cleanup-unpushed", "cleanup-late",
     "cleanup-late-report",
     "cleanup-preflight", "cleanup-reverified", "cleanup-late-files",
     "cleanup-late-code", "cleanup-late-record-files", "cleanup-late-record-commits",
