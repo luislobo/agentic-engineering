@@ -158,6 +158,12 @@ Bleecher Snyder’s staged migration practice.
 [Planning and Task Breakdown](https://github.com/addyosmani/agent-skills/blob/main/skills/planning-and-task-breakdown/SKILL.md),
 [Have an Agent Babysit Your Migrations](https://blog.exe.dev/autopilot-migrations)
 
+### Before reporting completion
+
+Check task files and commits across the primary and linked checkouts, including
+late changes to task records. Verify the agreed destination, keep unrelated
+edits intact and identify any local work still awaiting delivery.
+
 ### After a merge
 
 During an authorized delivery, Agentic Engineering follows the

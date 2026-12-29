@@ -35,6 +35,13 @@ a prose classifier complete or establishes that a review actually happened.
 ## Post-merge cleanup
 
 The post-merge-cleanup traces exercise the scorer against the independent policy.
+The trace must show successful file and commit checks across task checkouts
+before retirement and before claiming completion. Checks can precede the archive
+step of a single cleanup invocation. A task record, file or implementation edit
+invalidates both checks. Branch deletion requires successful retirement, so a
+later edit in a retained checkout requires fresh checks before completion without
+requiring a second retirement. The model treats the checks as part of eligibility.
+It does not inspect Git contents or decide which changes belong to the task.
 The state machine starts with an eligible or held task, confirms merge and checks,
 copies evidence, verifies it, retires the checkout and finally deletes the local
 branch. A held task can stop before retirement. TLC explores ten states. The fault
