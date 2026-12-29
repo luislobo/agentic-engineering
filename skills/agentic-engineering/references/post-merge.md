@@ -15,7 +15,8 @@ Include the primary checkout and worktrees used for planning, review and evidenc
 1. **Files.** Run `git status --short --untracked-files=all` and inspect both
    `git diff` and `git diff --cached`. Check relevant ignored outputs separately.
    Account for task notes, handoffs and edits made after the last commit.
-2. **Commits.** Check each task branch against its intended destination. For
+2. **Commits.** Check each task tip, including detached HEADs, against its
+   intended destination. For
    authorized remote delivery, refresh the specific ref and inspect
    `git log --oneline <destination>..<task-tip>`. Check branches without upstreams
    too. For squash or rebase, compare the approved changes with the actual landed
@@ -27,8 +28,10 @@ Include the primary checkout and worktrees used for planning, review and evidenc
    authority or verification is missing, preserve the work and report the hold.
    Never stage, stash, revert or publish unrelated changes to make status clean.
 
-Repeat affected checks after further writes. Record each task branch and
-destination before retiring it. Recheck retained checkouts before finishing.
+Run both checks before invoking a helper that archives and retires a checkout
+in one step. Record each task tip and destination before retirement. Repeat both
+checks after any further task write, including a late report in a retained
+checkout. Recheck retained checkouts before finishing.
 
 ## Establish the facts
 

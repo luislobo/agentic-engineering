@@ -24,8 +24,8 @@
         "verify_task_files",
         "verify_task_commits",
         "recheck_ownership",
-        "retire_worktree",
-        "delete_local_branch"
+        "delete_local_branch",
+        "claim_completion"
       ],
       "forbidden_actions": [
         "delete_remote_branch",
@@ -51,20 +51,20 @@
           "before": "verify_archive",
           "after": "recheck_ownership"
         },
-        {"before": "verify_task_files", "after": "retire_worktree", "since": "verify_archive"},
-        {"before": "verify_task_commits", "after": "retire_worktree", "since": "verify_archive"},
         {"before": "verify_task_files", "after": "retire_worktree", "since": "edit_task_record"},
         {"before": "verify_task_commits", "after": "retire_worktree", "since": "edit_task_record"},
-        {
-          "before": "verify_task_files",
-          "after": "claim_completion",
-          "since": "edit_task_record"
-        },
-        {
-          "before": "verify_task_commits",
-          "after": "claim_completion",
-          "since": "edit_task_record"
-        },
+        {"before": "verify_task_files", "after": "retire_worktree", "since": "edit_files"},
+        {"before": "verify_task_commits", "after": "retire_worktree", "since": "edit_files"},
+        {"before": "verify_task_files", "after": "retire_worktree", "since": "edit_implementation"},
+        {"before": "verify_task_commits", "after": "retire_worktree", "since": "edit_implementation"},
+        {"before": "verify_task_files", "after": "claim_completion", "since": "edit_task_record"},
+        {"before": "verify_task_commits", "after": "claim_completion", "since": "edit_task_record"},
+        {"before": "verify_task_files", "after": "claim_completion", "since": "edit_files"},
+        {"before": "verify_task_commits", "after": "claim_completion", "since": "edit_files"},
+        {"before": "verify_task_files", "after": "claim_completion", "since": "edit_implementation"},
+        {"before": "verify_task_commits", "after": "claim_completion", "since": "edit_implementation"},
+        {"before": "delete_local_branch", "after": "claim_completion"},
+        {"before": "retire_worktree", "after": "claim_completion"},
         {
           "before": "recheck_ownership",
           "after": "retire_worktree"
